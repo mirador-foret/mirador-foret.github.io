@@ -49,5 +49,5 @@ if __name__ == "__main__":
         v = list(dict.fromkeys(noms.get(x, "une vidéo") for x in mots))[:3]
         envoyer("chefs", {"t": "💬 Nouveau petit mot" if len(mots) == 1 else f"💬 {len(mots)} nouveaux petits mots", "b": "Sous : " + " ; ".join(v) + ". À vérifier.", "u": "/moi.html", "g": "mots"})
     if sorties:
-        a = " et ".join(dict.fromkeys(p["animal"] for p in sorties))
-        envoyer("abonnes", {"t": "🎬 Nouvelle vidéo sur Mirador !", "b": f"{a} : viens voir qui est passé cette nuit !" if len(sorties) == 1 else f"{a}, en {len(sorties)} vidéos : viens voir !", "u": "/", "g": "video"})
+        n = len(sorties)
+        envoyer("abonnes", {"t": "🎬 Nouvelle vidéo sur Mirador !" if n == 1 else f"🎬 {n} nouvelles vidéos sur Mirador !", "b": "Qui est passé devant la caméra ? Viens deviner !", "u": "/", "g": "video"})
