@@ -72,7 +72,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
 .jr .bar{grid-column:2/-1;height:8px}.jr .bar i{display:block;height:8px;min-width:2px;background:var(--acc);border-radius:0 4px 4px 0}
 .note{font-size:14px;color:var(--mute);margin:14px 0 0}
 .ps .fb{min-height:40px;font-size:14px;padding:0 8px;width:100%}
-#fiche{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#fiche,#com{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .fi{background:var(--pan);border-radius:20px;padding:18px;width:100%;max-width:440px;margin:auto;max-height:calc(100dvh - 32px);overflow:auto}
 .fi .e{font-size:56px;line-height:1;text-align:center}.fi h2{text-align:center;font-size:28px;margin:6px 0 10px}
 .fi dl{margin:0;display:grid;gap:9px}.fi dl div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px}.fi dt{font-weight:800;color:var(--leaf);grid-column:2}.fi dd{margin:0;grid-column:2;line-height:1.35}.fi .i{grid-row:1/3;font-size:22px;line-height:1.3}
@@ -82,6 +82,8 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
 .gc{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0 0 8px;padding:8px 14px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;text-align:center}
 .fi .lk{width:100%;justify-content:center;min-height:48px;text-align:center;color:light-dark(#fff,#121a14)}.fi button{width:100%;margin-top:8px}
 .inst{background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin:14px auto 0;max-width:520px;text-align:center}.inst p{margin:0 0 9px;line-height:1.4}.inst p:last-child{margin:0}.inst b{display:block;font-size:17px}.inst button{margin:0 3px}
+.cm{background:var(--field);border-radius:12px;padding:10px 13px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-line}.cm b,.cm small{display:block}.cv{text-align:center;margin:0 0 10px}.cn{font-size:14px;margin:6px 0}#cof{margin-top:14px;display:grid;gap:8px}#cof label{font-weight:700}
+#chef{background:var(--pan);border:2px solid var(--acc);border-radius:16px;padding:14px;margin:16px auto 0;max-width:520px}#chef[hidden],#com[hidden]{display:none}#chef h2{margin:0 0 8px;font-size:20px}#chef>button{width:100%}#chef summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.cb{display:flex;gap:8px;margin-top:8px}.cb button{flex:1}
 .cinfo{flex:1 0 100%;margin:2px 0 0;text-align:center;color:var(--mute)}
 .card{background:var(--pan);border-radius:16px;padding:16px;margin-top:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
@@ -136,6 +138,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
     <div><div class="map" id="map"></div><div class="mapbar" id="mapbar"></div></div>
     <div class="cams" id="cams"></div>
     <div class="inst" id="inst" hidden></div>
+    <section class="chef" id="chef" hidden></section>
   </div>
   <div class="card">
     <h2 id="pt">Passages</h2>
@@ -168,6 +171,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
     <form id="cf" class="row"><label>Nom<input id="cn" placeholder="ex. Spot 5" required></label><button class="p">Ajouter</button></form>
   </div>
 </div>
+<div id="com" role="dialog" aria-modal="true" aria-labelledby="coh" hidden></div>
 <div id="fiche" role="dialog" aria-modal="true" aria-labelledby="fih" hidden></div>
 <div id="big" role="dialog" aria-modal="true" aria-label="Vidéo en grand" hidden><video id="bigv" controls playsinline></video><div id="bigm" role="status"></div><div class="bb"><button type="button" id="bigrot">Tourner</button><button type="button" id="bigx">Fermer</button></div></div>
 <script>
@@ -272,7 +276,7 @@ function render(){
   L.sort((a,b)=>!a.at?(b.at?1:0):!b.at?-1:b.at.localeCompare(a.at)||String(b.id).localeCompare(a.id,'fr',{numeric:true}));
   const H=Array(24).fill(0);L.forEach(p=>{if(p.at)H[+p.at.slice(11,13)]++});const mx=Math.max(1,...H);
   $('#hrsw').innerHTML=L.some(p=>p.at)?`<p style="margin:4px 0 0;font-weight:600">À quelle heure ça passe</p><div class="hrs" aria-label="Passages par heure">${H.map((n,h)=>`<i style="height:${n/mx*100}%" title="${h} h : ${n}"></i>`).join('')}</div><div class="hl"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span></div>`:'';
-  $('#ps').innerHTML=L.length?L.map(p=>`<li data-p="${esc(p.id)}"><div class="h">${p.at?esc(p.at.slice(11,16).replace(':',' h '))+`<small>${esc(fmtD(p.at))}</small>`:(canEdit?'<small style="color:var(--acc);font-weight:700">Date à compléter</small>':'<small>Date inconnue</small>')}</div><div><div class="a">${esc(p.animal||'Animal à compléter')}</div>${p.desc?`<div class="d">${esc(p.desc)}</div>`:''}${sortie(p)?'':`<div class="pub">Sort le ${new Date(p.pub).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>`}</div>${(Array.isArray(p.files)?p.files:p.media?[{id:p.media,type:p.mtype}]:[]).map((m,j)=>String(m.type).startsWith('video')?`<button type="button" class="th" data-big="${esc((m.src?[m.src]:[...(j?[]:['media/'+p.id+'.mp4']),'/_blob/'+m.id+(p.s?'#t='+(+p.s):'')]).join('|'))}" aria-label="Voir la vidéo en grand : ${esc(p.animal)} ${esc(fmtD(p.at))}">${j?`<video muted preload="metadata" playsinline tabindex="-1" src="${esc(m.src||'/_blob/'+m.id)}#t=2"></video>`:`<img alt="" loading="lazy" data-v="${esc(m.src||'/_blob/'+m.id)}" src="thumbs/${esc(p.id)}.jpg">`}<i></i>${vu[p.id]||j?'':'<span class="vu0">À voir</span>'}</button>`:`<img alt="${esc(p.animal)}" src="${esc(m.src||'/_blob/'+m.id)}">`).join('')}${fkey(p.animal)?`<button type="button" class="fb" data-fiche="${fkey(p.animal)}" aria-label="Fiche : ${esc(FI[fkey(p.animal)].n)}">${FI[fkey(p.animal)].e} Sa fiche</button>`:''}${/^https:\/\//.test(p.link||'')?`<div class="x"><a class="lk" href="${esc(p.link)}" target="_blank" rel="noopener">Voir la vidéo complète</a></div>`:''}${canEdit?`<div class="x"><button data-a="edit">Modifier</button><button data-a="del">${armed===p.id?'Sûr ? Supprimer':'Supprimer'}</button></div>`:''}</li>`).join(''):'<li class="empty" style="display:block">'+(canEdit?'Aucun passage noté pour l\'instant.':'Pas encore de vidéo ici. Reviens bientôt !')+'</li>';
+  $('#ps').innerHTML=L.length?L.map(p=>`<li data-p="${esc(p.id)}"><div class="h">${p.at?esc(p.at.slice(11,16).replace(':',' h '))+`<small>${esc(fmtD(p.at))}</small>`:(canEdit?'<small style="color:var(--acc);font-weight:700">Date à compléter</small>':'<small>Date inconnue</small>')}</div><div><div class="a">${esc(p.animal||'Animal à compléter')}</div>${p.desc?`<div class="d">${esc(p.desc)}</div>`:''}${sortie(p)?'':`<div class="pub">Sort le ${new Date(p.pub).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>`}</div>${(Array.isArray(p.files)?p.files:p.media?[{id:p.media,type:p.mtype}]:[]).map((m,j)=>String(m.type).startsWith('video')?`<button type="button" class="th" data-big="${esc((m.src?[m.src]:[...(j?[]:['media/'+p.id+'.mp4']),'/_blob/'+m.id+(p.s?'#t='+(+p.s):'')]).join('|'))}" aria-label="Voir la vidéo en grand : ${esc(p.animal)} ${esc(fmtD(p.at))}">${j?`<video muted preload="metadata" playsinline tabindex="-1" src="${esc(m.src||'/_blob/'+m.id)}#t=2"></video>`:`<img alt="" loading="lazy" data-v="${esc(m.src||'/_blob/'+m.id)}" src="thumbs/${esc(p.id)}.jpg">`}<i></i>${vu[p.id]||j?'':'<span class="vu0">À voir</span>'}</button>`:`<img alt="${esc(p.animal)}" src="${esc(m.src||'/_blob/'+m.id)}">`).join('')}${fkey(p.animal)?`<button type="button" class="fb" data-fiche="${fkey(p.animal)}" aria-label="Fiche : ${esc(FI[fkey(p.animal)].n)}">${FI[fkey(p.animal)].e} Sa fiche</button>`:''}${coBtn(p.id)}${/^https:\/\//.test(p.link||'')?`<div class="x"><a class="lk" href="${esc(p.link)}" target="_blank" rel="noopener">Voir la vidéo complète</a></div>`:''}${canEdit?`<div class="x"><button data-a="edit">Modifier</button><button data-a="del">${armed===p.id?'Sûr ? Supprimer':'Supprimer'}</button></div>`:''}</li>`).join(''):'<li class="empty" style="display:block">'+(canEdit?'Aucun passage noté pour l\'instant.':'Pas encore de vidéo ici. Reviens bientôt !')+'</li>';
   $('#pc').innerHTML=cams.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
   $('#addcard').hidden=$('#newcam').hidden=$('#goadd').hidden=!canEdit;
 }
@@ -338,6 +342,55 @@ document.addEventListener('error',e=>{const i=e.target;if(!i.matches||!i.matches
 $('#bigx').addEventListener('click',closeBig);
 $('#bigrot').addEventListener('click',()=>big.classList.toggle('rot'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeBig();fermeFiche()}});
+// Commentaires : gardés dans Firestore, visibles seulement après l'accord du propriétaire (page #moi).
+const FB={apiKey:"AIzaSyB_jV6M64TWqUPWZmAPOhw6o20vKcFlTX0",authDomain:"mirador-foret.firebaseapp.com",projectId:"mirador-foret",appId:"1:898407659511:web:cedf71b5cf35c75d6fa0f2"};
+const FD='projects/mirador-foret/databases/(default)/documents',FU='https://firestore.googleapis.com/v1/'+FD;
+let coms=[],comDe=null,comPour=null,chef=null,attente=[];
+const fbq=async(op,corps,jeton)=>{const r=await fetch(FU+op+'?key='+FB.apiKey,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},jeton?{Authorization:'Bearer '+jeton}:{}),body:JSON.stringify(corps)});if(!r.ok)throw Error(r.status);return r.json()};
+const lis=x=>(x||[]).filter(y=>y.document).map(({document:d})=>{const f=d.fields||{},s=k=>(f[k]&&f[k].stringValue)||'';return{id:d.name.split('/').pop(),video:s('video'),prenom:s('prenom'),texte:s('texte'),ok:!!(f.ok&&f.ok.booleanValue),le:(f.le&&f.le.timestampValue)||''}});
+const requete=ok=>({structuredQuery:{from:[{collectionId:'commentaires'}],where:{fieldFilter:{field:{fieldPath:'ok'},op:'EQUAL',value:{booleanValue:ok}}},limit:500}});
+const coSous=id=>coms.filter(c=>c.video===id).sort((a,b)=>a.le.localeCompare(b.le));
+const PRET=false;
+function coBtn(id){if(!PRET&&!chefVu())return'';const n=coSous(id).length;return`<button type="button" class="fb" data-com="${esc(id)}">💬 ${n?n+' commentaire'+(n>1?'s':''):'Commenter'}</button>`}
+const chargeComs=async()=>{try{coms=lis(await fbq(':runQuery',requete(true)));if(big.hidden||!bigFrom)render()}catch(e){}};
+const nomVideo=id=>{const p=ps.find(x=>x.id===id);return p?[p.animal,(cams.find(c=>c.id===p.cam)||{}).name,p.at?fmtD(p.at):''].filter(Boolean).join(', '):id};
+const comHtml=c=>`<div class="cm"><b>${esc(c.prenom)}</b>${esc(c.texte)}</div>`;
+const ouvreCom=(id,b)=>{comDe=b;comPour=id;const L=coSous(id);let pr='';try{pr=localStorage.getItem('mirador-prenom')||''}catch(e){}
+  $('#com').innerHTML=`<div class="fi"><h2 id="coh">💬 Petits mots</h2><p class="cv">${esc(nomVideo(id))}</p>${L.length?L.map(comHtml).join(''):'<p class="cv">Pas encore de petit mot. Écris le premier !</p>'}<form id="cof"><label>Ton prénom<input id="cop" maxlength="20" autocomplete="off" required value="${esc(pr)}"></label><label>Ton petit mot<textarea id="cot" maxlength="300" required></textarea></label><p class="cn">Juste ton prénom : pas de nom de famille, d'adresse ni de téléphone.</p><button class="p" id="coe">Envoyer</button><p class="cn" id="com-msg" role="status"></p></form><button type="button" data-fc>Fermer</button></div>`;
+  $('#com').hidden=false;document.documentElement.style.overflow='hidden';$('#com [data-fc]').focus({preventScroll:true})};
+const fermeCom=()=>{if($('#com').hidden)return;$('#com').hidden=true;document.documentElement.style.overflow='';if(comDe&&comDe.isConnected)comDe.focus({preventScroll:true});comDe=null};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-com]');if(b){ouvreCom(b.dataset.com,b);return}if(e.target.id==='com'||e.target.closest('[data-fc]'))fermeCom()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fermeCom()});
+document.addEventListener('submit',async e=>{if(e.target.id!=='cof')return;e.preventDefault();
+  const pr=$('#cop').value.trim(),tx=$('#cot').value.trim(),m=$('#com-msg'),b=$('#coe');if(!pr||!tx){m.textContent='Écris ton prénom et ton petit mot.';return}
+  let der=0;try{der=+localStorage.getItem('mirador-com')||0}catch(x){}
+  if(Date.now()-der<20000){m.textContent='Attends quelques secondes avant d\'en envoyer un autre.';return}
+  b.disabled=true;m.textContent='Envoi…';
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.toString(16).padStart(2,'0')).join(''),S=v=>({stringValue:v}),T=[{fieldPath:'le',setToServerValue:'REQUEST_TIME'}],N={exists:false};
+  try{await fbq(':commit',{writes:[{update:{name:FD+'/commentaires/'+id,fields:{video:S(comPour),prenom:S(pr),texte:S(tx),ok:{booleanValue:false}}},updateTransforms:T,currentDocument:N},{update:{name:FD+'/alertes/'+id,fields:{video:S(comPour)}},updateTransforms:T,currentDocument:N}]});
+    try{localStorage.setItem('mirador-com',Date.now());localStorage.setItem('mirador-prenom',pr)}catch(x){}
+    $('#cof').innerHTML='<div class="sv" style="text-align:center"><b>Merci '+esc(pr)+' ! 🦡</b>Ton petit mot apparaîtra bientôt, quand il aura été lu.</div>'
+  }catch(x){b.disabled=false;m.textContent='Ça n\'a pas marché. Réessaie dans un moment.'}});
+// Page du propriétaire.
+let FA=null,AU=null;
+const chefVu=()=>{try{return location.hash==='#moi'||localStorage.getItem('mirador-chef')==='1'}catch(e){return location.hash==='#moi'}};
+const dessineChef=m=>{const el=$('#chef');el.hidden=!chefVu();if(el.hidden)return;
+  el.innerHTML='<h2>Petits mots à vérifier</h2>'+(!chef?'<button type="button" class="p" data-ch="in">Me connecter avec Google</button>':attente.length?attente.map(c=>`<div class="cm" data-id="${esc(c.id)}"><small>${esc(nomVideo(c.video))}</small><b>${esc(c.prenom)}</b>${esc(c.texte)}<div class="cb"><button type="button" class="p" data-ch="ok">OK, afficher</button><button type="button" data-ch="del">Supprimer</button></div></div>`).join(''):m?'':'<p class="cn">Rien à vérifier pour l\'instant.</p>')
+  +(chef&&coms.length?`<details><summary>Déjà affichés (${coms.length})</summary>${coms.map(c=>`<div class="cm" data-id="${esc(c.id)}"><small>${esc(nomVideo(c.video))}</small><b>${esc(c.prenom)}</b>${esc(c.texte)}<div class="cb"><button type="button" data-ch="del">Supprimer</button></div></div>`).join('')}</details>`:'')
+  +(chef?'<div class="cb"><button type="button" data-ch="maj">Actualiser</button><button type="button" data-ch="out">Me déconnecter</button></div>':'')+(m?`<p class="cn" role="status" style="overflow-wrap:anywhere;user-select:all">${esc(m)}</p>`:'')};
+const chargeChef=async()=>{try{attente=lis(await fbq(':runQuery',requete(false),await chef.getIdToken())).sort((a,b)=>a.le.localeCompare(b.le));try{localStorage.setItem('mirador-chef','1')}catch(e){}await chargeComs();dessineChef()}catch(e){attente=[];dessineChef(e.message==='403'?'Accès pas encore ouvert. Identifiant : '+chef.uid:'Impossible de lire les messages pour l\'instant.')}};
+const prepareChef=async()=>{if(FA)return;try{const v='https://www.gstatic.com/firebasejs/10.14.1/',[a,b]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js')]);FA=b;AU=b.getAuth(a.initializeApp(FB));AU.languageCode='fr';b.onAuthStateChanged(AU,u=>{chef=u;u?chargeChef():dessineChef()})}catch(e){dessineChef('La connexion Google ne répond pas. Recharge la page.')}};
+const ouvreChef=()=>{dessineChef();if(chefVu())prepareChef()};
+addEventListener('hashchange',ouvreChef);
+$('#chef').addEventListener('click',async e=>{const b=e.target.closest('[data-ch]');if(!b)return;const a=b.dataset.ch,li=b.closest('[data-id]');
+  if(a==='in'){if(!FA){dessineChef('Attends une seconde, puis touche encore.');return}try{await FA.signInWithPopup(AU,new FA.GoogleAuthProvider())}catch(x){dessineChef('Connexion pas terminée ('+(x.code||'erreur')+').')}return}
+  if(a==='out'){try{localStorage.removeItem('mirador-chef')}catch(x){}attente=[];await FA.signOut(AU);return}
+  if(a==='maj'){chargeChef();return}
+  if(a==='del'&&!b.dataset.sur){b.dataset.sur=1;b.textContent='Sûr ? Supprimer';return}
+  b.disabled=true;const n=FD+'/commentaires/'+li.dataset.id,al={delete:FD+'/alertes/'+li.dataset.id};
+  try{await fbq(':commit',{writes:[a==='ok'?{update:{name:n,fields:{ok:{booleanValue:true}}},updateMask:{fieldPaths:['ok']},currentDocument:{exists:true}}:{delete:n},al]},await chef.getIdToken());await chargeChef()}catch(x){b.disabled=false;dessineChef('Ça n\'a pas marché, réessaie.')}});
+ouvreChef();if(PRET||chefVu())chargeComs();
+
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)closeBig()});
 $('#achips').innerHTML=[...document.querySelectorAll('#animals option')].map(o=>`<button type="button" data-an="${esc(o.textContent)}">${esc(o.textContent)}</button>`).join('');
 $('#achips').addEventListener('click',e=>{const b=e.target.closest('[data-an]');if(!b)return;$('#pn').value=b.dataset.an;[...$('#achips').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
