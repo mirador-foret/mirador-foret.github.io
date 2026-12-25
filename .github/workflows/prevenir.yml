@@ -1,4 +1,4 @@
-name: Prevenir des petits mots
+name: Prevenir
 on:
   schedule:
     - cron: '3-59/5 * * * *'
@@ -8,7 +8,6 @@ on:
 permissions:
   contents: read
   actions: read
-  issues: write
 concurrency:
   group: prevenir
 jobs:
@@ -22,6 +21,8 @@ jobs:
             data.json
             .github
           sparse-checkout-cone-mode: false
+      - run: pip install -q pywebpush==2.5.0 cryptography
       - run: python3 .github/scripts/prevenir.py
         env:
           GH_TOKEN: ${{ github.token }}
+          MIRADOR_PUSH: ${{ secrets.MIRADOR_PUSH }}
