@@ -414,6 +414,9 @@ const cloche=m=>{const el=$('#clo'),ap=/iP(hone|ad|od)/.test(navigator.userAgent
   b.onclick=async()=>{if(ios){cloche([0,'Sur iPhone, mets d\'abord Mirador sur ton écran d\'accueil : bouton Partager, puis « Sur l\'écran d\'accueil ». Ouvre-le avec l\'icône et touche à nouveau la cloche.']);return}
     b.disabled=true;b.textContent='Un instant…';try{await abonne('abonnes');cloche([1,'🔔 C\'est bon, tu seras prévenu à chaque nouvelle vidéo !'])}catch(x){cloche([0,x.message==='refus'?'Les notifications sont bloquées. Autorise-les pour Mirador dans les réglages de ton téléphone, puis réessaie.':'Ça n\'a pas marché. Réessaie dans un moment.'])}}};
 cloche();
+// Ouvrir l'appli efface ses notifications, donc le petit rond sur l'icône.
+const effaceRond=async()=>{if(document.visibilityState!=='visible'||!('serviceWorker'in navigator))return;try{const r=await navigator.serviceWorker.getRegistration('/');if(r)(await r.getNotifications()).forEach(n=>n.close());if(navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})}catch(e){}};
+document.addEventListener('visibilitychange',effaceRond);effaceRond();
 // Page du propriétaire.
 let FA=null,AU=null,cpt=null;
 const jourCpt=()=>'jour-'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
