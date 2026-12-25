@@ -26,3 +26,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MIRADOR_PUSH: ${{ secrets.MIRADOR_PUSH }}
+          MSG: ${{ github.event.head_commit.message }}
