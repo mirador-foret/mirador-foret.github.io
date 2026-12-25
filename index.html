@@ -469,13 +469,13 @@ const score=()=>{const V=Object.values(jeu).filter(x=>x<2);return V.length?`Tu a
 const devine=(p,j)=>{const n=partie(p)?ps.filter(q=>scene(q)===scene(p)).length:1;return`<li class="ct" data-j="${esc(p.id)}"><div class="a qui">Qui est passé ?</div><div class="lieu">${esc(camName(p.cam))}${j?', '+j:''}${n>1?`, ${n} vidéos`:''}</div><div class="flou"><img alt="" loading="lazy" src="thumbs/${esc(p.id)}.jpg"><span aria-hidden="true">?</span></div><div class="duo rep">${choix(p).map(k=>`<button type="button" data-rep="${k}">${FI[k].e} ${court(k)}</button>`).join('')}</div><button type="button" class="pas" data-rep="">Voir sans jouer</button></li>`};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rep]');if(!b)return;const p=ps.find(x=>x.id===b.closest('[data-j]').dataset.j);if(!p)return;const k=scene(p);jeu[k]=b.dataset.rep===''?2:b.dataset.rep===fkey(p.animal)?1:0;dernier=k;try{localStorage.setItem('mirador-jeu',JSON.stringify(jeu))}catch(x){}
   render();const li=document.querySelector(`#ps [data-p="${CSS.escape(p.id)}"]`);if(li){const t=li.querySelector('.th');t.focus({preventScroll:true});li.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}});
-// Carte d'une vidéo : photo, météo de la nuit, fiche, cœur et commentaires. La lune est calculée d'après la date.
+// Carte d'une vidéo : photo, météo de la nuit, fiche, cœur et commentaires. La lune de la vraie nuit est calculée à la fabrication.
 const LUNE=[['🌑','Nouvelle'],['🌒','Croissant'],['🌓','À moitié'],['🌔','Presque pleine'],['🌕','Pleine'],['🌖','Presque pleine'],['🌗','À moitié'],['🌘','Croissant']];
-const lune=at=>{const a=((Date.parse(at+':00+01:00')-Date.UTC(2000,0,6,18,14))/864e5)%29.530588;return LUNE[Math.round(a/29.530588*8)%8]};
+const lune=p=>LUNE[p.lune];
 const carte=p=>{const m=(p.files||[])[0];if(!m||!String(m.type).startsWith('video')||!m.src)return'';
   const D=String(p.desc||''),mo=/^De jour/.test(D)?['☀️','De jour']:/^Avant le lever/.test(D)?['🌅','Petit matin']:/^De nuit/.test(D)?['🌙','De nuit']:null,te=/(-?\d+) °C/.exec(D),pa=/\(partie (\d+)\)/.exec(D);
   let x=D.replace(/^(De nuit|De jour|Avant le lever du jour)[,.]?\s*/,'').replace(/^-?\d+ °C[,.]?\s*/,'').replace(/Date et heure lues.*$/,'').replace(/ ?La date n'apparaît pas.*$/,'').replace(/\s*\(partie \d+\)/,'').replace(/\.\s*$/,'').trim();x=x?x[0].toUpperCase()+x.slice(1):'';
-  const T=[];if(p.at)T.push(['🕗','Heure',p.at.slice(11,16).replace(':',' h ')]);if(te)T.push(['🌡️','Température',te[1].replace('-','−')+' °C']);if(mo)T.push([mo[0],'Moment',mo[1]]);if(p.at&&(!mo||mo[1]!=='De jour')){const l=lune(p.at);T.push([l[0],'Lune',l[1]])}
+  const T=[];if(p.at)T.push(['🕗','Heure',p.at.slice(11,16).replace(':',' h ')]);if(te)T.push(['🌡️','Température',te[1].replace('-','−')+' °C']);if(mo)T.push([mo[0],'Moment',mo[1]]);if(LUNE[p.lune]&&(!mo||mo[1]!=='De jour')){const l=lune(p);T.push([l[0],'Lune',l[1]])}
   const k=fkey(p.animal),sc=scene(p),j=p.at?new Date(p.at+':00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
   if(!connu(p))return partie(p)>1?'<!---->':devine(p,j);
   const bv=dernier===sc&&jeu[sc]<2&&partie(p)<2?`<div class="bravo${jeu[sc]?'':' non'}" role="status"><b>${jeu[sc]?'Bravo, c\'est':'Presque ! C\'était'} ${FI[k].f?'une':'un'} ${court(k).toLowerCase()} !${jeu[sc]?' 🎉':''}</b>${score()}</div>`:'';
@@ -486,6 +486,11 @@ const texteAccueil=L=>{const J=d=>new Date(d).toLocaleDateString('sv-SE',{timeZo
 (()=>{const a=$('#acc');if(!a)return;const f=()=>{if(a.classList.contains('fin'))return;a.classList.add('fin');document.documentElement.style.overflow='';setTimeout(()=>a.remove(),500)};
   if(MOI()||document.documentElement.classList.contains('dedans')){a.remove();return}
   try{sessionStorage.setItem('mirador-acc','1')}catch(e){}document.documentElement.style.overflow='hidden';a.addEventListener('click',f);document.addEventListener('keydown',e=>{if(e.key==='Escape')f()});setTimeout(f,6000)})();
+
+// Prend toujours la dernière version de l'appli.
+const VERSION='1798230910';
+const aJour=async()=>{if(document.visibilityState!=='visible'||!big.hidden||!$('#com').hidden||!$('#fiche').hidden)return;try{const t=(await(await fetch('/version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\d{10,}$/.test(t)||+t<=+VERSION||sessionStorage.getItem('mirador-maj')===t)return;sessionStorage.setItem('mirador-maj',t);if($('#acc'))sessionStorage.removeItem('mirador-acc');location.replace('/?'+(MOI()?'moi=1&':'')+'v='+t)}catch(e){}};
+document.addEventListener('visibilitychange',aJour);aJour();
 
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)closeBig()});
 $('#achips').innerHTML=[...document.querySelectorAll('#animals option')].map(o=>`<button type="button" data-an="${esc(o.textContent)}">${esc(o.textContent)}</button>`).join('');
