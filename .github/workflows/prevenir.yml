@@ -13,7 +13,7 @@ concurrency:
 jobs:
   prevenir:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 115
     steps:
       - uses: actions/checkout@v4
         with:
