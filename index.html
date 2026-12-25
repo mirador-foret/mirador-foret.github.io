@@ -82,6 +82,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
 .gc{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0 0 8px;padding:8px 14px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;text-align:center}
 .fi .lk{width:100%;justify-content:center;min-height:48px;text-align:center;color:light-dark(#fff,#121a14)}.fi button{width:100%;margin-top:8px}
 .inst{background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin:14px auto 0;max-width:520px;text-align:center}.inst p{margin:0 0 9px;line-height:1.4}.inst p:last-child{margin:0}.inst b{display:block;font-size:17px}.inst button{margin:0 3px}
+.clo{max-width:520px;margin:-4px auto 14px;text-align:center}.clo button{width:100%;font-weight:700;border:1.5px solid var(--acc)}.clo p{margin:8px 0 0;line-height:1.35}
 .reb{background:linear-gradient(120deg,#1d1a22,#5a2412 70%,#b5531a);color:#fff;border-radius:16px;padding:11px 14px;margin:4px auto 14px;max-width:520px;text-align:center}.rt{font-weight:700;font-size:15px}.rc{display:flex;justify-content:center;gap:8px;margin-top:6px}.rc div{min-width:62px}.rc b{display:block;font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}.rc small{font-size:12px;opacity:.9}.reb button{margin:8px auto 0;display:block}
 .jm[aria-pressed=true]{color:#c0262d;font-weight:800}@media(prefers-color-scheme:dark){.jm[aria-pressed=true]{color:#ff9a9a}}.jm.pop span{display:inline-block;animation:pop .45s ease-out}@keyframes pop{40%{transform:scale(1.7)}}@media(prefers-reduced-motion:reduce){.jm.pop span{animation:none}}
 .cm{background:var(--field);border-radius:12px;padding:10px 13px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-line}.cm b,.cm small{display:block}.cv{text-align:center;margin:0 0 10px}.cn{font-size:14px;margin:6px 0}#cof{margin-top:14px;display:grid;gap:8px}#cof label{font-weight:700}
@@ -137,6 +138,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
   <p class="sub">Mes caméras de chasse. Clique sur un spot pour voir qui est passé, et à quelle heure.</p>
   <button type="button" class="stbtn" id="stbtn" aria-expanded="false" aria-controls="stats" hidden>Mes statistiques</button>
   <div class="reb" id="reb" hidden></div>
+  <div class="clo" id="clo" hidden></div>
   <div class="card" id="stats" hidden style="margin:0 0 14px"></div>
   <div class="top">
     <div><div class="map" id="map"></div><div class="mapbar" id="mapbar"></div></div>
@@ -405,8 +407,13 @@ const abonne=async(liste,jeton)=>{if(await Notification.requestPermission()!=='g
   await fbq(':commit',{writes:[{update:{name:FD+'/'+liste+'/'+id,fields:{s:{stringValue:await chiffre(JSON.stringify(sub))}}}}]},jeton);
   try{localStorage.setItem('mirador-'+liste,'1')}catch(e){}};
 const dejaAbonne=l=>{try{return localStorage.getItem('mirador-'+l)==='1'&&Notification.permission==='granted'}catch(e){return false}};
-const NOTIF_AMIS=false;
-window.miradorNotif={ok:()=>NOTIF_AMIS&&notifOk(),abonne,deja:dejaAbonne};
+// Bouton cloche pour tous, sous le compte à rebours.
+const cloche=m=>{const el=$('#clo'),ap=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+  const ios=ap&&!app;if(!m&&(dejaAbonne('abonnes')||(!notifOk()&&!ios))){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=(m&&m[0]?'':'<button type="button" id="clob">🔔 Me prévenir à chaque nouvelle vidéo</button>')+(m?`<p role="status">${m[1]}</p>`:'');const b=$('#clob');if(!b)return;
+  b.onclick=async()=>{if(ios){cloche([0,'Sur iPhone, mets d\'abord Mirador sur ton écran d\'accueil : bouton Partager, puis « Sur l\'écran d\'accueil ». Ouvre-le avec l\'icône et touche à nouveau la cloche.']);return}
+    b.disabled=true;b.textContent='Un instant…';try{await abonne('abonnes');cloche([1,'🔔 C\'est bon, tu seras prévenu à chaque nouvelle vidéo !'])}catch(x){cloche([0,x.message==='refus'?'Les notifications sont bloquées. Autorise-les pour Mirador dans les réglages de ton téléphone, puis réessaie.':'Ça n\'a pas marché. Réessaie dans un moment.'])}}};
+cloche();
 // Page du propriétaire.
 let FA=null,AU=null,cpt=null;
 const jourCpt=()=>'jour-'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
@@ -463,24 +470,20 @@ const t=setTimeout(()=>{if(!cams.length)$('#cams').innerHTML='<p class="empty">L
 
 // Installation sur l'écran d'accueil et notifications.
 (()=>{
-  const el=document.getElementById('inst'),N=window.miradorNotif,ua=navigator.userAgent;
+  const el=document.getElementById('inst'),ua=navigator.userAgent;
   const ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),mob=ios||/Android/.test(ua);
   const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
-  let inv=null,non=false,nonN=false;try{non=localStorage.getItem('mirador-inst')==='non';nonN=localStorage.getItem('mirador-notif')==='non'}catch(e){}
+  let inv=null,non=false;try{non=localStorage.getItem('mirador-inst')==='non'}catch(e){}
   const msg=t=>{el.innerHTML='<p>'+t+'</p>';el.hidden=false};
   const dessine=()=>{
-    if(app||!mob){
-      if(!N||!N.ok()||nonN||N.deja('abonnes')||Notification.permission==='denied'){el.hidden=true;return}
-      el.innerHTML='<p><b>🔔 Être prévenu des nouvelles vidéos ?</b>Un petit message à 18 h, quand un animal arrive.</p><button type="button" class="p" data-i="oui">Oui, préviens-moi</button><button type="button" data-i="nonN">Non merci</button>';el.hidden=false;return}
+    if(app||!mob){el.hidden=true;return}
     if(non){el.hidden=true;return}
     el.innerHTML='<p><b>📲 Mets Mirador sur ton téléphone</b>'+(inv?'Il s\'ouvrira comme une vraie appli.':ios?'Ouvre cette page dans Safari, touche le bouton Partager (le carré avec une flèche), puis « Sur l\'écran d\'accueil ».':'Touche les trois petits points en haut, puis « Ajouter à l\'écran d\'accueil ».')+'</p>'+(inv?'<button type="button" class="p" data-i="inst">Installer</button>':'')+'<button type="button" data-i="non">Plus tard</button>';el.hidden=false};
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();inv=e;dessine()});
   addEventListener('appinstalled',()=>msg('C\'est installé ! Ouvre Mirador depuis ton écran d\'accueil.'));
   el.addEventListener('click',async e=>{const b=e.target.closest('[data-i]');if(!b)return;
     if(b.dataset.i==='non'){non=true;try{localStorage.setItem('mirador-inst','non')}catch(x){}el.hidden=true}
-    if(b.dataset.i==='inst'&&inv){const v=inv;inv=null;v.prompt();await v.userChoice.catch(()=>{});dessine()}
-    if(b.dataset.i==='nonN'){nonN=true;try{localStorage.setItem('mirador-notif','non')}catch(x){}el.hidden=true}
-    if(b.dataset.i==='oui'){b.disabled=true;let k=0;try{await N.abonne('abonnes');k=1}catch(x){}msg(k?'C\'est bon, tu seras prévenu ! 🦡':'Ça n\'a pas marché. Vérifie que les notifications sont autorisées dans les réglages du téléphone.')}});
+    if(b.dataset.i==='inst'&&inv){const v=inv;inv=null;v.prompt();await v.userChoice.catch(()=>{});dessine()}});
   dessine();
 })();
 </script>

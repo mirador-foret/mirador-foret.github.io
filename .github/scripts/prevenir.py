@@ -43,6 +43,8 @@ if __name__ == "__main__":
     mots = [d["fields"]["video"]["stringValue"] for d in lire("alertes") if t(d["fields"]["le"]["timestampValue"]) > deb]
     sorties = [p for p in j["passages"] if p.get("pub") and deb < t(p["pub"]) <= fin]
     print("depuis", deb, ":", len(mots), "petits mots,", len(sorties), "videos sorties")
+    if "[essai]" in os.environ.get("MSG", ""):
+        envoyer("chefs", {"t": "🔔 Mirador : ça marche !", "b": "Tu recevras un message ici à chaque nouveau petit mot.", "u": "/moi.html", "g": "essai"})
     if mots:
         v = list(dict.fromkeys(noms.get(x, "une vidéo") for x in mots))[:3]
         envoyer("chefs", {"t": "💬 Nouveau petit mot" if len(mots) == 1 else f"💬 {len(mots)} nouveaux petits mots", "b": "Sous : " + " ; ".join(v) + ". À vérifier.", "u": "/moi.html", "g": "mots"})
