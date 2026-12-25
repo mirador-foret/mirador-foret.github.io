@@ -351,7 +351,7 @@ const fbq=async(op,corps,jeton)=>{const r=await fetch(FU+op+'?key='+FB.apiKey,{m
 const lis=x=>(x||[]).filter(y=>y.document).map(({document:d})=>{const f=d.fields||{},s=k=>(f[k]&&f[k].stringValue)||'';return{id:d.name.split('/').pop(),video:s('video'),prenom:s('prenom'),texte:s('texte'),ok:!!(f.ok&&f.ok.booleanValue),le:(f.le&&f.le.timestampValue)||''}});
 const requete=ok=>({structuredQuery:{from:[{collectionId:'commentaires'}],where:{fieldFilter:{field:{fieldPath:'ok'},op:'EQUAL',value:{booleanValue:ok}}},limit:500}});
 const coSous=id=>coms.filter(c=>c.video===id).sort((a,b)=>a.le.localeCompare(b.le));
-const PRET=false;
+const PRET=true;
 function coBtn(id){if(!PRET&&!chefVu())return'';const n=coSous(id).length;return`<button type="button" class="fb" data-com="${esc(id)}">💬 ${n?n+' commentaire'+(n>1?'s':''):'Commenter'}</button>`}
 const chargeComs=async()=>{try{coms=lis(await fbq(':runQuery',requete(true)));if(big.hidden||!bigFrom)render()}catch(e){}};
 const nomVideo=id=>{const p=ps.find(x=>x.id===id);return p?[p.animal,(cams.find(c=>c.id===p.cam)||{}).name,p.at?fmtD(p.at):''].filter(Boolean).join(', '):id};
