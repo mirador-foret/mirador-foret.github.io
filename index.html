@@ -144,6 +144,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
     <div class="inst" id="inst" hidden></div>
     <section class="chef" id="chef" hidden></section>
   </div>
+  <div class="card" id="tri" hidden></div>
   <div class="card">
     <h2 id="pt">Passages</h2>
     <button class="p" id="goadd" type="button" style="width:100%;margin:6px 0 8px;min-height:52px;font-size:17px">+ Ajouter un passage (vidéo ou photo)</button>
@@ -271,16 +272,16 @@ function render(){
   drawMap();drawBar();drawStats();
   $('#cams').innerHTML=cams.length?camsVis().map(c=>{const m=/^(\S{1,5}) (\d{1,2})$/.exec(c.name||'');return`<button class="cam${m?' n':''}" data-c="${esc(c.id)}" aria-pressed="${c.id===sel}">${m?`<span>${esc(m[1])}</span> <b>${m[2]}</b>`:`<span>${esc(c.name).replace(/-/g,'\u2011')}</span>`}${nv(c.id)}${nb(c.id)}</button>`}).join('')+(()=>{const L=ps.filter(p=>p.cam===sel).sort((a,b)=>a.at<b.at?1:-1),k=L[0];return`<p class="cinfo">${esc(camName(sel))} : ${L.length} passage${L.length>1?'s':''}${aVoir(sel)?` · ${aVoir(sel)} à regarder`:''}${k?` · dernier : ${esc(k.animal)}${k.at?', '+esc(fmtD(k.at)):''}`:''}</p>`})():'<p class="empty">Chargement…</p>';
   const c=cams.find(x=>x.id===sel);
-  let L=ps.filter(p=>!sel||p.cam===sel);
+  dessineTri();let L=tri?ps.filter(p=>p.animal===tri):ps.filter(p=>!sel||p.cam===sel);
   const an=[...new Set(L.map(p=>p.animal))].sort();
   if(filt&&!an.includes(filt))filt='';
-  $('#pt').textContent=c?`Passages devant ${c.name}`:'Passages';
+  $('#pt').textContent=tri?`${tri} : tous les spots`:c?`Passages devant ${c.name}`:'Passages';
   $('#chips').innerHTML=an.length>1?[`<button data-f="" aria-pressed="${!filt}">Tous</button>`,...an.map(a=>`<button data-f="${esc(a)}" aria-pressed="${a===filt}">${esc(a)} (${L.filter(p=>p.animal===a).length})</button>`)].join(''):'';
   if(filt)L=L.filter(p=>p.animal===filt);
   L.sort((a,b)=>!a.at?(b.at?1:0):!b.at?-1:b.at.localeCompare(a.at)||String(b.id).localeCompare(a.id,'fr',{numeric:true}));
   const H=Array(24).fill(0);L.forEach(p=>{if(p.at)H[+p.at.slice(11,13)]++});const mx=Math.max(1,...H);
   $('#hrsw').innerHTML=L.some(p=>p.at)?`<p style="margin:4px 0 0;font-weight:600">À quelle heure ça passe</p><div class="hrs" aria-label="Passages par heure">${H.map((n,h)=>`<i style="height:${n/mx*100}%" title="${h} h : ${n}"></i>`).join('')}</div><div class="hl"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span></div>`:'';
-  $('#ps').innerHTML=L.length?L.map(p=>`<li data-p="${esc(p.id)}"><div class="h">${p.at?esc(p.at.slice(11,16).replace(':',' h '))+`<small>${esc(fmtD(p.at))}</small>`:(canEdit?'<small style="color:var(--acc);font-weight:700">Date à compléter</small>':'<small>Date inconnue</small>')}</div><div><div class="a">${esc(p.animal||'Animal à compléter')}</div>${p.desc?`<div class="d">${esc(p.desc)}</div>`:''}${sortie(p)?'':`<div class="pub">Sort le ${new Date(p.pub).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>`}</div>${(Array.isArray(p.files)?p.files:p.media?[{id:p.media,type:p.mtype}]:[]).map((m,j)=>String(m.type).startsWith('video')?`<button type="button" class="th" data-big="${esc((m.src?[m.src]:[...(j?[]:['media/'+p.id+'.mp4']),'/_blob/'+m.id+(p.s?'#t='+(+p.s):'')]).join('|'))}" aria-label="Voir la vidéo en grand : ${esc(p.animal)} ${esc(fmtD(p.at))}">${j?`<video muted preload="metadata" playsinline tabindex="-1" src="${esc(m.src||'/_blob/'+m.id)}#t=2"></video>`:`<img alt="" loading="lazy" data-v="${esc(m.src||'/_blob/'+m.id)}" src="thumbs/${esc(p.id)}.jpg">`}<i></i>${vu[p.id]||j?'':'<span class="vu0">À voir</span>'}</button>`:`<img alt="${esc(p.animal)}" src="${esc(m.src||'/_blob/'+m.id)}">`).join('')}${fkey(p.animal)?`<button type="button" class="fb" data-fiche="${fkey(p.animal)}" aria-label="Fiche : ${esc(FI[fkey(p.animal)].n)}">${FI[fkey(p.animal)].e} Sa fiche</button>`:''}${coBtn(p.id)}${/^https:\/\//.test(p.link||'')?`<div class="x"><a class="lk" href="${esc(p.link)}" target="_blank" rel="noopener">Voir la vidéo complète</a></div>`:''}${canEdit?`<div class="x"><button data-a="edit">Modifier</button><button data-a="del">${armed===p.id?'Sûr ? Supprimer':'Supprimer'}</button></div>`:''}</li>`).join(''):'<li class="empty" style="display:block">'+(canEdit?'Aucun passage noté pour l\'instant.':'Pas encore de vidéo ici. Reviens bientôt !')+'</li>';
+  $('#ps').innerHTML=L.length?L.map(p=>`<li data-p="${esc(p.id)}"><div class="h">${p.at?esc(p.at.slice(11,16).replace(':',' h '))+`<small>${esc(fmtD(p.at))}</small>`:(canEdit?'<small style="color:var(--acc);font-weight:700">Date à compléter</small>':'<small>Date inconnue</small>')}</div><div><div class="a">${esc(p.animal||'Animal à compléter')}${tri?`<small style="display:block;font-size:13px;color:var(--mute)">${esc(camName(p.cam))}</small>`:''}</div>${p.desc?`<div class="d">${esc(p.desc)}</div>`:''}${sortie(p)?'':`<div class="pub">Sort le ${new Date(p.pub).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>`}</div>${(Array.isArray(p.files)?p.files:p.media?[{id:p.media,type:p.mtype}]:[]).map((m,j)=>String(m.type).startsWith('video')?`<button type="button" class="th" data-big="${esc((m.src?[m.src]:[...(j?[]:['media/'+p.id+'.mp4']),'/_blob/'+m.id+(p.s?'#t='+(+p.s):'')]).join('|'))}" aria-label="Voir la vidéo en grand : ${esc(p.animal)} ${esc(fmtD(p.at))}">${j?`<video muted preload="metadata" playsinline tabindex="-1" src="${esc(m.src||'/_blob/'+m.id)}#t=2"></video>`:`<img alt="" loading="lazy" data-v="${esc(m.src||'/_blob/'+m.id)}" src="thumbs/${esc(p.id)}.jpg">`}<i></i>${vu[p.id]||j?'':'<span class="vu0">À voir</span>'}</button>`:`<img alt="${esc(p.animal)}" src="${esc(m.src||'/_blob/'+m.id)}">`).join('')}${fkey(p.animal)?`<button type="button" class="fb" data-fiche="${fkey(p.animal)}" aria-label="Fiche : ${esc(FI[fkey(p.animal)].n)}">${FI[fkey(p.animal)].e} Sa fiche</button>`:''}${coBtn(p.id)}${/^https:\/\//.test(p.link||'')?`<div class="x"><a class="lk" href="${esc(p.link)}" target="_blank" rel="noopener">Voir la vidéo complète</a></div>`:''}${canEdit?`<div class="x"><button data-a="edit">Modifier</button><button data-a="del">${armed===p.id?'Sûr ? Supprimer':'Supprimer'}</button></div>`:''}</li>`).join(''):'<li class="empty" style="display:block">'+(canEdit?'Aucun passage noté pour l\'instant.':'Pas encore de vidéo ici. Reviens bientôt !')+'</li>';
   $('#pc').innerHTML=cams.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
   $('#addcard').hidden=$('#newcam').hidden=$('#goadd').hidden=!canEdit;
 }
@@ -432,6 +433,14 @@ $('#chef').addEventListener('click',async e=>{const b=e.target.closest('[data-ch
   try{await fbq(':commit',{writes:[a==='ok'?{update:{name:n,fields:{ok:{booleanValue:true}}},updateMask:{fieldPaths:['ok']},currentDocument:{exists:true}}:{delete:n},al]},await chef.getIdToken());await chargeChef()}catch(x){b.disabled=false;dessineChef('Ça n\'a pas marché, réessaie.')}});
 ouvreChef();if(PRET||chefVu())chargeComs();
 try{if(!sessionStorage.getItem('mirador-v')){sessionStorage.setItem('mirador-v','1');plusUn('visites',jourCpt())}}catch(e){}
+
+// Filtre par animal sur tous les spots : apparaît tout seul quand plus de 50 vidéos sont sorties.
+let tri='';const SEUIL=50;
+const emo=a=>{const k=fkey(a);return k?FI[k].e+' ':''};
+function triOn(){return ps.filter(sortie).length>SEUIL}
+function dessineTri(){const el=$('#tri');el.hidden=!triOn();if(el.hidden){tri='';return}const C={};ps.filter(sortie).forEach(p=>C[p.animal]=(C[p.animal]||0)+1);if(tri&&!C[tri])tri='';
+  el.innerHTML='<h2>Choisis ton animal</h2><div class="chips">'+[`<button type="button" data-tri="" aria-pressed="${!tri}">Spot par spot</button>`,...Object.keys(C).sort((a,b)=>C[b]-C[a]||a.localeCompare(b,'fr')).map(a=>`<button type="button" data-tri="${esc(a)}" aria-pressed="${a===tri}">${emo(a)}${esc(a)} (${C[a]})</button>`)].join('')+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tri]');if(b){tri=b.dataset.tri;filt='';render();const k=document.querySelector(`[data-tri="${CSS.escape(tri)}"]`);if(k)k.focus({preventScroll:true});return}if(e.target.closest('[data-c]'))tri=''},true);
 
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)closeBig()});
 $('#achips').innerHTML=[...document.querySelectorAll('#animals option')].map(o=>`<button type="button" data-an="${esc(o.textContent)}">${esc(o.textContent)}</button>`).join('');
