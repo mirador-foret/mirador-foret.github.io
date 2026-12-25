@@ -82,6 +82,8 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
 .gc{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0 0 8px;padding:8px 14px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;text-align:center}
 .fi .lk{width:100%;justify-content:center;min-height:48px;text-align:center;color:light-dark(#fff,#121a14)}.fi button{width:100%;margin-top:8px}
 .inst{background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin:14px auto 0;max-width:520px;text-align:center}.inst p{margin:0 0 9px;line-height:1.4}.inst p:last-child{margin:0}.inst b{display:block;font-size:17px}.inst button{margin:0 3px}
+.reb{background:linear-gradient(120deg,#1d1a22,#5a2412 70%,#b5531a);color:#fff;border-radius:16px;padding:11px 14px;margin:4px auto 14px;max-width:520px;text-align:center}.rt{font-weight:700;font-size:15px}.rc{display:flex;justify-content:center;gap:8px;margin-top:6px}.rc div{min-width:62px}.rc b{display:block;font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}.rc small{font-size:12px;opacity:.9}.reb button{margin:8px auto 0;display:block}
+.jm[aria-pressed=true]{color:#c0262d;font-weight:800}@media(prefers-color-scheme:dark){.jm[aria-pressed=true]{color:#ff9a9a}}.jm.pop span{display:inline-block;animation:pop .45s ease-out}@keyframes pop{40%{transform:scale(1.7)}}@media(prefers-reduced-motion:reduce){.jm.pop span{animation:none}}
 .cm{background:var(--field);border-radius:12px;padding:10px 13px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-line}.cm b,.cm small{display:block}.cv{text-align:center;margin:0 0 10px}.cn{font-size:14px;margin:6px 0}#cof{margin-top:14px;display:grid;gap:8px}#cof label{font-weight:700}
 #chef{background:var(--pan);border:2px solid var(--acc);border-radius:16px;padding:14px;margin:16px auto 0;max-width:520px}#chef[hidden],#com[hidden]{display:none}#chef h2{margin:0 0 8px;font-size:20px}#chef>button{width:100%}#chef summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.cb{display:flex;gap:8px;margin-top:8px}.cb button{flex:1}
 .rs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.rs div{background:var(--field);border-radius:12px;padding:8px;text-align:center;font-size:13px;line-height:1.25}.rs b{display:block;font-size:24px}.rl{margin:0 0 16px;padding:0;list-style:none}.rl li{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line)}
@@ -134,6 +136,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
   <div class="head"><svg width="72" height="72" viewBox="0 0 200 200" role="img" aria-label="Logo Mirador" style="flex:none"><defs><linearGradient id="lgSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb13b"/><stop offset=".55" stop-color="#f0602b"/><stop offset="1" stop-color="#8e2a5c"/></linearGradient><clipPath id="lgClip"><circle cx="100" cy="100" r="92"/></clipPath></defs><circle cx="100" cy="100" r="96" fill="#1d1a22"/><circle cx="100" cy="100" r="92" fill="url(#lgSun)"/><g clip-path="url(#lgClip)"><circle cx="100" cy="104" r="34" fill="#ffe08a" opacity=".85"/><path d="M0 150 L18 120 L26 135 L40 105 L55 140 L70 118 L80 150 L120 150 L132 116 L145 140 L160 108 L176 136 L186 122 L200 150 V200 H0Z" fill="#2a1630" opacity=".55"/><path d="M0 168 L14 140 L24 158 L36 132 L50 166 H150 L164 134 L176 160 L188 140 L200 166 V200 H0Z" fill="#1d1a22"/><g fill="#1d1a22" stroke="#1d1a22" stroke-linecap="round"><path d="M60 58 L100 34 L140 58Z"/><rect x="70" y="56" width="60" height="38" rx="2"/><rect x="80" y="64" width="40" height="13" fill="#ffd36b" stroke="none"/><g stroke-width="6" fill="none"><path d="M76 94 L58 176"/><path d="M124 94 L142 176"/></g><g stroke-width="3.5" fill="none"><path d="M70 120 L130 150"/><path d="M130 120 L70 150"/><path d="M68 132 H132"/></g><rect x="56" y="166" width="88" height="34"/></g></g><circle cx="100" cy="100" r="92" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></svg><h1>Mirador</h1></div>
   <p class="sub">Mes caméras de chasse. Clique sur un spot pour voir qui est passé, et à quelle heure.</p>
   <button type="button" class="stbtn" id="stbtn" aria-expanded="false" aria-controls="stats" hidden>Mes statistiques</button>
+  <div class="reb" id="reb" hidden></div>
   <div class="card" id="stats" hidden style="margin:0 0 14px"></div>
   <div class="top">
     <div><div class="map" id="map"></div><div class="mapbar" id="mapbar"></div></div>
@@ -352,7 +355,23 @@ const lis=x=>(x||[]).filter(y=>y.document).map(({document:d})=>{const f=d.fields
 const requete=ok=>({structuredQuery:{from:[{collectionId:'commentaires'}],where:{fieldFilter:{field:{fieldPath:'ok'},op:'EQUAL',value:{booleanValue:ok}}},limit:500}});
 const coSous=id=>coms.filter(c=>c.video===id).sort((a,b)=>a.le.localeCompare(b.le));
 const PRET=true;
-function coBtn(id){if(!PRET&&!chefVu())return'';const n=coSous(id).length;return`<button type="button" class="fb" data-com="${esc(id)}">💬 ${n?n+' commentaire'+(n>1?'s':''):'Commenter'}</button>`}
+function coBtn(id){return jaime(id)+coBtn2(id)}
+function coBtn2(id){if(!PRET&&!chefVu())return'';const n=coSous(id).length;return`<button type="button" class="fb" data-com="${esc(id)}">💬 ${n?n+' commentaire'+(n>1?'s':''):'Commenter'}</button>`}
+// J'aime : un cœur par téléphone et par vidéo.
+let coeurs={},miens={};try{miens=JSON.parse(localStorage.getItem('mirador-coeurs'))||{}}catch(e){}
+function jaime(id){const n=Math.max(coeurs[id]||0,miens[id]?1:0),o=!!miens[id];return`<button type="button" class="fb jm" data-coeur="${esc(id)}" aria-pressed="${o}" aria-label="J'aime${n?', '+n:''}"><span aria-hidden="true">${o?'❤️':'🤍'}</span> ${n||'J\'aime'}</button>`}
+const chargeCoeurs=async()=>{try{const ids=ps.filter(sortie).map(p=>p.id);if(!ids.length)return;const r=await fbq(':batchGet',{documents:ids.map(i=>FD+'/vues/like-'+i)});coeurs={};r.forEach(x=>{if(x.found)coeurs[x.found.name.split('/like-').pop()]=+((x.found.fields.n||{}).integerValue||0)});document.querySelectorAll('[data-coeur]').forEach(b=>b.outerHTML=jaime(b.dataset.coeur))}catch(e){}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-coeur]');if(!b||b.disabled)return;const id=b.dataset.coeur,o=!miens[id],d=o?1:-1,av=coeurs[id]||0;
+  const maj=()=>{try{localStorage.setItem('mirador-coeurs',JSON.stringify(miens))}catch(x){}const c=document.querySelector(`[data-coeur="${CSS.escape(id)}"]`);if(c){const f=document.activeElement===c;c.outerHTML=jaime(id);const k=document.querySelector(`[data-coeur="${CSS.escape(id)}"]`);if(o&&miens[id])k.classList.add('pop');if(f)k.focus({preventScroll:true})}};
+  if(o)miens[id]=1;else delete miens[id];coeurs[id]=Math.max(0,av+d);maj();
+  try{await fbq(':commit',{writes:[{transform:{document:FD+'/vues/like-'+id,fieldTransforms:[{fieldPath:'n',increment:{integerValue:String(d)}}]}}]})}catch(x){if(o)delete miens[id];else miens[id]=1;coeurs[id]=av;maj()}});
+// Compte à rebours jusqu'à la prochaine sortie, sans dire quel animal.
+let prochaine=0,rebT=0;
+const rebours=()=>{const el=$('#reb');if(!prochaine){el.hidden=true;return}el.hidden=false;const s=Math.ceil((prochaine-Date.now())/1000);
+  if(s<=0){clearInterval(rebT);el.innerHTML='<b>🎬 Une nouvelle vidéo est arrivée !</b><button type="button" class="p" id="rebv">La voir</button>';$('#rebv').onclick=()=>location.reload();return}
+  const j=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60,T=[];if(j)T.push([j,j>1?'jours':'jour']);T.push([h,h>1?'heures':'heure'],[m,m>1?'minutes':'minute'],[s%60,'secondes']);
+  el.innerHTML='<span class="rt">🎬 Prochaine vidéo dans</span><div class="rc">'+T.map(([n,u])=>`<div><b>${String(n).padStart(2,'0')}</b><small>${u}</small></div>`).join('')+'</div>'};
+const lanceRebours=L=>{const D=L.map(p=>Date.parse(p.pub)).filter(d=>d>Date.now());prochaine=D.length?Math.min(...D):0;clearInterval(rebT);if(prochaine)rebT=setInterval(rebours,1000);rebours();chargeCoeurs()};
 const chargeComs=async()=>{try{coms=lis(await fbq(':runQuery',requete(true)));if(big.hidden||!bigFrom)render()}catch(e){}};
 const nomVideo=id=>{const p=ps.find(x=>x.id===id);return p?[p.animal,(cams.find(c=>c.id===p.cam)||{}).name,p.at?fmtD(p.at):''].filter(Boolean).join(', '):id};
 const comHtml=c=>`<div class="cm"><b>${esc(c.prenom)}</b>${esc(c.texte)}</div>`;
@@ -392,7 +411,7 @@ let FA=null,AU=null,cpt=null;
 const jourCpt=()=>'jour-'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
 const plusUn=(...ids)=>{if(!PRET||chefVu())return;fbq(':commit',{writes:ids.map(id=>({transform:{document:FD+'/vues/'+id,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}))}).catch(()=>{})};
 const resume=()=>{if(!chef||!cpt)return'';const V=Object.keys(cpt).filter(k=>k.startsWith('video-')).map(k=>[k.slice(6),cpt[k]]).sort((a,b)=>b[1]-a[1]),t=V.reduce((a,b)=>a+b[1],0);
-  return`<h2>Résumé</h2><div class="rs"><div><b>${cpt[jourCpt()]||0}</b>visites aujourd'hui</div><div><b>${cpt.visites||0}</b>visites en tout</div><div><b>${t}</b>vidéos lancées</div></div>${V.length?'<ol class="rl">'+V.map(([k,n])=>`<li><span>${esc(nomVideo(k))}</span><b>${n}</b></li>`).join('')+'</ol>':''}`};
+  return`<h2>Résumé</h2><div class="rs"><div><b>${cpt[jourCpt()]||0}</b>visites aujourd'hui</div><div><b>${cpt.visites||0}</b>visites en tout</div><div><b>${t}</b>vidéos lancées</div></div>${V.length?'<ol class="rl">'+V.map(([k,n])=>`<li><span>${esc(nomVideo(k))}</span><b>${n}${cpt['like-'+k]>0?' · ❤️ '+cpt['like-'+k]:''}</b></li>`).join('')+'</ol>':''}`};
 const MOI=()=>location.hash==='#moi'||/[?&]moi=/.test(location.search);
 const chefVu=()=>{try{return MOI()||localStorage.getItem('mirador-chef')==='1'}catch(e){return MOI()}};
 const dessineChef=m=>{const el=$('#chef');el.hidden=!chefVu();if(el.hidden)return;
@@ -422,7 +441,7 @@ render();
 const t=setTimeout(()=>{if(!cams.length)$('#cams').innerHTML='<p class="empty">Les caméras mettent du temps à arriver. Vérifie ta connexion.</p>'},10000);
 (async()=>{
   db=await claude.use('db');
-  if(!db){try{const r=await fetch('data.json',{cache:'no-store'}),d=await r.json();cams=(d.cams||[]).sort(triCams);ps=(d.passages||[]).filter(p=>typeof p.at==='string'&&sortie(p));mapImg=d.map||null;mapSrc=d.mapSrc||null;canEdit=false;sel=(cams.find(c=>ps.some(p=>p.cam===c.id))||cams[0]||{}).id||null}catch(err){$('#cams').innerHTML='<p class="empty">Impossible de charger les caméras pour l\'instant.</p>'}clearTimeout(t);render();return}
+  if(!db){try{const r=await fetch('data.json',{cache:'no-store'}),d=await r.json();cams=(d.cams||[]).sort(triCams);ps=(d.passages||[]).filter(p=>typeof p.at==='string'&&sortie(p));setTimeout(()=>lanceRebours(d.passages||[]),0);mapImg=d.map||null;mapSrc=d.mapSrc||null;canEdit=false;sel=(cams.find(c=>ps.some(p=>p.cam===c.id))||cams[0]||{}).id||null}catch(err){$('#cams').innerHTML='<p class="empty">Impossible de charger les caméras pour l\'instant.</p>'}clearTimeout(t);render();return}
   const u=await claude.use('user');canEdit=true;if(u){const o=await u.isOwner(),ed=await u.canEdit(),w=await u.can('data.write');canEdit=!!(o||ed||w!==false);own=!!o}render();
   if(own)db.collection('stats').onSnapshot(s=>{stats={};s.docs.forEach(x=>{const v=(x.data()||{}).views;if(/^\d{4}-\d\d-\d\d$/.test(x.id)&&typeof v==='number')stats[x.id]=v});drawStats()},()=>{});
   if(own)db.collection('gps').onSnapshot(s=>{gpsM={};s.docs.forEach(x=>{gpsM[x.id]=(x.data()||{}).v||''});render()},()=>{});
