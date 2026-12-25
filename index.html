@@ -79,6 +79,7 @@ label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
 .fi .sv{background:var(--field);border-radius:12px;padding:11px 13px;margin:13px 0}.fi .sv b{display:block}
 .fi .hi{font-size:18px;line-height:1.45;padding:16px;text-align:center}.fi .hi span{font-size:38px;line-height:1.2;display:block}.fi .hi b{font-size:21px;margin-bottom:6px}
 .fi details{margin:0 0 13px}.fi summary{cursor:pointer;gap:6px;font-weight:700;color:var(--leaf);min-height:44px;display:flex;align-items:center;justify-content:center}.fi summary::after{content:" ▾"}.fi details[open] summary::after{content:" ▴"}
+.gc{display:flex;align-items:center;justify-content:center;min-height:50px;margin:0 0 8px;padding:8px 14px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;text-align:center}
 .fi .lk{width:100%;justify-content:center;min-height:48px;text-align:center;color:light-dark(#fff,#121a14)}.fi button{width:100%;margin-top:8px}
 .inst{background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin:14px auto 0;max-width:520px;text-align:center}.inst p{margin:0 0 9px;line-height:1.4}.inst p:last-child{margin:0}.inst b{display:block;font-size:17px}.inst button{margin:0 3px}
 .cinfo{flex:1 0 100%;margin:2px 0 0;text-align:center;color:var(--mute)}
@@ -207,7 +208,7 @@ function drawStats(){
   const T=[];if(D.length)for(let d=D[0];d<=auj;d=plus(d,1))T.push(d);
   const mx=Math.max(1,...T.map(d=>V(d)||0)),S={};T.reverse().forEach(d=>(S[lundi(d)]??=[]).push(d));
   const pl=(n,m)=>`${n} ${m}${n>1?'s':''}`;
-  $('#stats').innerHTML=`<h2>Mes statistiques</h2><div class="tiles"><div class="tile"><b>${der?stats[der]:'–'}</b><span>vues en tout</span></div><div class="tile"><b>${av?Math.max(0,stats[der]-stats[av]):'–'}</b><span>vues depuis le relevé d'avant</span></div><div class="tile"><b>${sorties.length} / ${ps.length}</b><span>vidéos sorties</span></div><div class="tile"><b>${proch?esc(jm(proch)):'–'}</b><span>${proch?'prochaine : '+esc(titre(G[proch])):'aucune sortie prévue'}</span></div></div>`
+  $('#stats').innerHTML=`<h2>Mes statistiques</h2><a class="gc" href="https://morador-foret.goatcounter.com" target="_blank" rel="noopener">📊 Voir les vues de l'appli des amis</a><p class="note">Les visites et chaque vidéo lancée, presque en direct. Les vues ci-dessous sont celles de l'ancien lien seulement.</p><div class="tiles"><div class="tile"><b>${der?stats[der]:'–'}</b><span>vues, ancien lien</span></div><div class="tile"><b>${av?Math.max(0,stats[der]-stats[av]):'–'}</b><span>vues depuis le relevé d'avant</span></div><div class="tile"><b>${sorties.length} / ${ps.length}</b><span>vidéos sorties</span></div><div class="tile"><b>${proch?esc(jm(proch)):'–'}</b><span>${proch?'prochaine : '+esc(titre(G[proch])):'aucune sortie prévue'}</span></div></div>`
   +(T.length?Object.keys(S).map(w=>{const n=S[w].map(V).filter(x=>x!=null),t=n.reduce((a,b)=>a+b,0);return`<div class="sem"><span>Semaine du ${esc(jm(w))}</span><span>${n.length?pl(t,'vue'):''}</span></div>`+S[w].map(d=>{const v=V(d),L=G[d]&&Date.parse(G[d][0].pub)<=Date.now()?G[d]:null,lib=L?titre(L):d===D[0]?pl(ps.filter(p=>!p.pub).length,'vidéo')+' au départ':d===auj&&G[d]?'Sortie ce soir : '+titre(G[d]):'Pas de sortie';return`<div class="jr"><span class="j">${esc(jm(d))}</span><span>${esc(lib)}</span><span class="n${v==null?' at':''}">${v!=null?pl(v,'vue'):d>=der?'en cours':'pas relevé'}</span>${v?`<div class="bar"><i style="width:${v/mx*100}%"></i></div>`:''}</div>`}).join('')}).join(''):'')
   +`<p class="note">Le compteur est relevé une fois par jour, vers 18 h. En face de chaque jour : les vues des 24 heures qui suivent la sortie, pour toute l'appli. Tes visites avec ton compte ne comptent pas.${der?' Dernier relevé : '+esc(jm(der)).replace(/\.$/,'')+'.':''} Toi seul vois ces chiffres.</p>`;
 }
@@ -316,7 +317,7 @@ const tryBig=(L,i,n)=>{
   fetch(L[L.length-1]).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(n!==bigN)return;
     bigU=URL.createObjectURL(b);bigv.onerror=()=>bigMsg('Ce téléphone n\'arrive pas à lire la vidéo.');bigv.src=bigU;playBig()
   }).catch(()=>{if(n===bigN)bigMsg('La vidéo ne se charge pas. Vérifie ta connexion, puis réessaie.')})};
-bigv.addEventListener('playing',()=>{bigMsg('');const li=bigFrom&&bigFrom.closest('li');if(li){const id=li.dataset.p,q=ps.find(p=>p.id===id);if(q&&compte!==bigN){compte=bigN;try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'video-'+id,title:'Vidéo : '+titre([q]),event:true})}catch(e){}}markVu(id)}});
+bigv.addEventListener('playing',()=>{bigMsg('');const li=bigFrom&&bigFrom.closest('li');if(li){const id=li.dataset.p,q=ps.find(p=>p.id===id);if(q&&compte!==bigN){compte=bigN;try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'video-'+id,title:'🎬 '+q.animal+', '+((cams.find(c=>c.id===q.cam)||{}).name||'')+(q.at?', '+fmtD(q.at)+' '+q.at.slice(11,16).replace(':','h'):'')+(/\(partie (\d+)\)/.test(q.desc||'')?', partie '+/\(partie (\d+)\)/.exec(q.desc)[1]:''),event:true,no_session:true})}catch(e){}}markVu(id)}});
 let compte=0;
 const openBig=b=>{
   bigFrom=b;big.classList.remove('rot');
