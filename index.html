@@ -546,6 +546,9 @@ document.addEventListener('visibilitychange',effaceRond);effaceRond();
 let FA=null,AU=null,cpt=null;
 const jourCpt=()=>'jour-'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
 const plusUn=(...ids)=>{if(!PRET||chefVu())return;fbq(':commit',{writes:ids.map(id=>({transform:{document:FD+'/vues/'+id,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}))}).catch(()=>{})};
+// Personnes différentes : chaque appareil compte une seule fois en tout, et une fois par jour. On ne garde ni nom ni identifiant.
+const compteP=async()=>{if(!PRET||chefVu())return;try{const j=jourCpt().slice(5),L=[];if(!localStorage.getItem('mirador-pers'))L.push('personnes');if(localStorage.getItem('mirador-pers-j')!==j)L.push('pers-'+j);if(!L.length)return;await fbq(':commit',{writes:L.map(id=>({transform:{document:FD+'/vues/'+id,fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}))});localStorage.setItem('mirador-pers','1');localStorage.setItem('mirador-pers-j',j)}catch(e){}};
+const resumeP=()=>'<h2>👥 Personnes différentes</h2>'+(chef&&cpt?`<div class="rs" style="grid-template-columns:1fr 1fr"><div><b>${cpt['pers-'+jourCpt().slice(5)]||0}</b>aujourd'hui</div><div><b>${cpt.personnes||0}</b>en tout</div></div><p class="cn">Compté depuis le 26 décembre. Un téléphone = une personne. Toi, tu n'es pas compté.</p>`:'<p class="cn">Connecte-toi avec Google, plus bas, pour voir ce chiffre.</p>');
 // Les chiffres de GoatCounter, lus en direct avec la clé que le propriétaire a collée sur cet appareil.
 let gcV=null,gcE='',gcO=false;const GCU='https://morador-foret.goatcounter.com';
 const gcCle=()=>{try{return localStorage.getItem('mirador-gc')||''}catch(e){return''}};
@@ -555,9 +558,9 @@ const gcHaut=()=>gcCle()&&(gcV||!gcE)?'':`<div id="gcd"><h2>Les chiffres de Goat
 const gcCorps=()=>`<p class="cn"><b>1.</b> Crée ta clé chez GoatCounter, sous « Ajouter un nouveau jeton API ». Écris Mirador comme nom, coche « Read statistics », puis touche « Ajouter ». Ensuite, touche « afficher » pour voir la clé.</p><a class="p" style="display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:12px;padding:12px;color:#fff;background:var(--acc)" href="${GCU}/user/api" target="_blank" rel="noopener">Ouvrir GoatCounter</a><p class="cn"><b>2.</b> Copie la clé, reviens ici, colle-la, puis touche OK. Elle reste sur cet appareil.</p><form id="gcf"><input id="gck" type="password" autocomplete="off" aria-label="Clé GoatCounter" placeholder="Colle la clé ici"><button class="p" style="width:100%;margin-top:8px">OK</button></form>${gcE?`<p class="cn" role="status">${gcE}</p>`:''}`;
 document.addEventListener('submit',async e=>{if(e.target.id!=='gcf')return;e.preventDefault();const v=$('#gck').value.trim();if(!v)return;try{localStorage.setItem('mirador-gc',v)}catch(x){}gcO=false;await chargeGC();dessineChef()});
 const resumeGC=()=>{const V=gcV.h.filter(x=>x.event&&/^video-/.test(x.path)),n=V.reduce((a,x)=>a+x.count,0),j=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}),au=gcV.h.reduce((a,x)=>a+((x.stats||[]).find(s=>s.day===j)||{daily:0}).daily,0);
-  return`<h2>Résumé GoatCounter</h2><div class="rs"><div><b>${gcV.t}</b>en tout</div><div><b>${au}</b>aujourd'hui</div><div><b>${n}</b>vidéos lancées</div></div>${V.length?'<ol class="rl">'+V.sort((a,b)=>b.count-a.count).map(x=>{const k=x.path.slice(6);return`<li><span>${esc(nomVideo(k))}</span><b>${x.count}${cpt&&cpt['like-'+k]>0?' · ❤️ '+cpt['like-'+k]:''}</b></li>`}).join('')+'</ol>':'<p class="cn">Aucune vidéo lancée pour l\'instant.</p>'}${gcForm()}`};
+  return resumeP()+`<h2>Résumé GoatCounter</h2><div class="rs"><div><b>${gcV.t}</b>en tout</div><div><b>${au}</b>aujourd'hui</div><div><b>${n}</b>vidéos lancées</div></div>${V.length?'<ol class="rl">'+V.sort((a,b)=>b.count-a.count).map(x=>{const k=x.path.slice(6);return`<li><span>${esc(nomVideo(k))}</span><b>${x.count}${cpt&&cpt['like-'+k]>0?' · ❤️ '+cpt['like-'+k]:''}</b></li>`}).join('')+'</ol>':'<p class="cn">Aucune vidéo lancée pour l\'instant.</p>'}${gcForm()}`};
 const resume=()=>{if(gcV)return resumeGC();if(!chef||!cpt)return'';const V=Object.keys(cpt).filter(k=>k.startsWith('video-')).map(k=>[k.slice(6),cpt[k]]).sort((a,b)=>b[1]-a[1]),t=V.reduce((a,b)=>a+b[1],0);
-  return`<h2>Résumé</h2><div class="rs"><div><b>${cpt[jourCpt()]||0}</b>visites aujourd'hui</div><div><b>${cpt.visites||0}</b>visites en tout</div><div><b>${t}</b>vidéos lancées</div></div>${V.length?'<ol class="rl">'+V.map(([k,n])=>`<li><span>${esc(nomVideo(k))}</span><b>${n}${cpt['like-'+k]>0?' · ❤️ '+cpt['like-'+k]:''}</b></li>`).join('')+'</ol>':''}${gcForm()}`};
+  return resumeP()+`<h2>Résumé</h2><div class="rs"><div><b>${cpt[jourCpt()]||0}</b>visites aujourd'hui</div><div><b>${cpt.visites||0}</b>visites en tout</div><div><b>${t}</b>vidéos lancées</div></div>${V.length?'<ol class="rl">'+V.map(([k,n])=>`<li><span>${esc(nomVideo(k))}</span><b>${n}${cpt['like-'+k]>0?' · ❤️ '+cpt['like-'+k]:''}</b></li>`).join('')+'</ol>':''}${gcForm()}`};
 const MOI=()=>location.hash==='#moi'||/[?&]moi=/.test(location.search);
 const chefVu=()=>{try{return MOI()||localStorage.getItem('mirador-chef')==='1'}catch(e){return MOI()}};
 const dessineChef=m=>{const el=$('#chef');el.hidden=!chefVu();if(el.hidden)return;
@@ -577,6 +580,7 @@ $('#chef').addEventListener('click',async e=>{const b=e.target.closest('[data-ch
   b.disabled=true;const n=FD+'/commentaires/'+li.dataset.id,al={delete:FD+'/alertes/'+li.dataset.id};
   try{await fbq(':commit',{writes:[a==='ok'?{update:{name:n,fields:{ok:{booleanValue:true}}},updateMask:{fieldPaths:['ok']},currentDocument:{exists:true}}:{delete:n},al]},await chef.getIdToken());await chargeChef()}catch(x){b.disabled=false;dessineChef('Ça n\'a pas marché, réessaie.')}});
 ouvreChef();if(PRET||chefVu())chargeComs();
+compteP();
 try{if(!sessionStorage.getItem('mirador-v')){sessionStorage.setItem('mirador-v','1');plusUn('visites',jourCpt())}}catch(e){}
 
 // Filtre par animal sur tous les spots : apparaît tout seul quand plus de 50 vidéos sont sorties.
@@ -616,7 +620,7 @@ const texteAccueil=L=>{const J=d=>new Date(d).toLocaleDateString('sv-SE',{timeZo
   try{sessionStorage.setItem('mirador-acc','1')}catch(e){}document.documentElement.style.overflow='hidden';a.addEventListener('click',f);document.addEventListener('keydown',e=>{if(e.key==='Escape')f()});setTimeout(f,6000)})();
 
 // Prend toujours la dernière version de l'appli.
-const VERSION='1798239540';
+const VERSION='1798239836';
 const aJour=async()=>{if(document.visibilityState!=='visible'||!big.hidden||!$('#com').hidden||!$('#fiche').hidden)return;try{const t=(await(await fetch('/version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\d{10,}$/.test(t)||+t<=+VERSION||sessionStorage.getItem('mirador-maj')===t)return;sessionStorage.setItem('mirador-maj',t);if($('#acc'))sessionStorage.removeItem('mirador-acc');location.replace('/?'+(MOI()?'moi=1&':'')+'v='+t)}catch(e){}};
 document.addEventListener('visibilitychange',aJour);aJour();
 
