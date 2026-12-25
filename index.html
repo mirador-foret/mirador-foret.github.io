@@ -1,0 +1,382 @@
+<!doctype html><html lang="fr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Mirador</title><meta name="description" content="Les animaux de la forêt filmés par les caméras de Mirador."><meta name="robots" content="noindex"><meta property="og:title" content="Mirador"><meta property="og:description" content="Les animaux de la forêt, filmés en cachette. Une nouvelle vidéo à 18 h !"><meta property="og:url" content="https://mirador-foret.github.io/"><meta property="og:image" content="https://mirador-foret.github.io/icone-512.png"><link rel="manifest" href="manifest.json"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-180.png"><meta name="apple-mobile-web-app-title" content="Mirador"><meta name="theme-color" content="#f3f1e6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#121a14" media="(prefers-color-scheme:dark)">
+<script>window.claude={use:async()=>null};window.MIRADOR_NOTIF="";</script></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1e6,#121a14);--pan:light-dark(#fffef8,#1c261e);--ink:light-dark(#1b2a1f,#e6ecdf);--mute:light-dark(#5c6a5f,#9fb0a2);--line:light-dark(#d9d5c3,#334236);--acc:#c4621b;--leaf:light-dark(#3f6b3a,#7fb377);--field:light-dark(#e2e8d3,#1f2d21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+.band{max-width:1400px;margin:0 auto;padding-block:20px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0;font-weight:800}
+h2{font-size:22px;margin:0 0 8px;line-height:1.15}
+.sub{color:var(--mute);margin:6px 0 16px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;background:var(--field)}
+button.p{background:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--pan);width:100%}
+textarea{padding:8px 10px;min-height:70px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--field);border-radius:16px;position:relative;aspect-ratio:4/3;overflow:hidden}
+.map svg{width:100%;height:100%;display:block}
+.map .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mute)}
+.map.has{aspect-ratio:auto}.map.has img{width:100%;height:auto;display:block}
+.map .pin{position:absolute;transform:translate(-50%,-50%);background:var(--leaf);color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;white-space:nowrap;min-height:0;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.map .pin.on{background:var(--acc)}
+.map.placing{cursor:crosshair;outline:3px solid var(--acc)}
+.map .in{position:relative}
+.map.z{max-width:82vh;margin-inline:auto}
+.map.z .in{width:300%;animation:zin .25s ease-out}
+.map .pin.neuf{animation:neuf 1.1s ease-out 4}
+@keyframes neuf{0%{box-shadow:0 0 0 0 rgba(255,255,255,.95)}100%{box-shadow:0 0 0 24px rgba(255,255,255,0)}}
+.map.solo .in{animation:none}
+.map.z .pin{width:auto;min-width:36px;height:36px;padding:0 7px}
+@keyframes zin{from{opacity:.3;transform:scale(.94)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.map.z .in,.map .pin.neuf{animation:none}}
+.map.w .pin{pointer-events:none;width:auto;min-width:26px;height:26px;padding:0 5px;font-size:13px}
+@media(max-width:720px){.map.w .pin{width:14px;min-width:0;height:14px;padding:0;font-size:0}}
+.zn{position:absolute;top:0;bottom:0;width:33.3334%;border-radius:0;background:transparent;padding:0;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+.zn+.zn{border-left:2px dashed rgba(255,255,255,.85)}
+.zn:hover{background:rgba(255,255,255,.14)}
+.zn:focus-visible{outline-offset:-4px}
+.zn span{background:rgba(0,0,0,.68);color:#fff;border-radius:99px;padding:3px 11px;margin-bottom:7px;font-size:14px;line-height:1.3}
+.map .back{position:absolute;top:10px;left:10px;z-index:2;background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.mapbar button[aria-pressed=true]{background:var(--acc);color:#fff}
+.head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.head+.sub{text-align:center}
+.mapbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.mapbar .up{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--field);font-weight:600;cursor:pointer;font-size:14px}
+.mapbar .up input{position:absolute;width:1px;height:1px;opacity:0}
+.mapbar button{min-height:40px;font-size:14px}
+.cams{display:flex;flex-wrap:wrap;justify-content:center;gap:11px 7px;padding-top:6px;width:100%;max-width:520px;margin-inline:auto}
+.cam{flex:0 0 calc((100% - 14.5px)/3);min-width:0;min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;text-align:center;padding:4px 6px;font-size:13px;line-height:1.15;font-weight:700;color:#3f2712;border:1.5px solid #a87b49;border-radius:9px;background:repeating-linear-gradient(178deg,rgba(120,75,30,.13) 0 1px,transparent 1px 7px),linear-gradient(#ecd3a6,#dcb981);box-shadow:0 2px 0 #a87b49}
+.cam span{text-wrap:balance}.cam>.nb{top:-11px;min-width:20px;height:20px;padding:0 4px;font-size:11px;line-height:16px}
+.cam.n{flex-basis:calc((100% - 28.5px)/5);font-size:12px}.cam.n b{font-size:20px;line-height:1}
+.cam[aria-pressed=true]{background:repeating-linear-gradient(178deg,rgba(60,20,0,.14) 0 1px,transparent 1px 7px),linear-gradient(#c4621b,#a84a12);border-color:#7d350b;box-shadow:0 2px 0 #7d350b;color:#fff}
+.cam,.map .pin{position:relative}.map .pin{position:absolute}
+.nb{position:absolute;top:-9px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#d3202a;color:#fff;border:2px solid var(--bg);font-size:12px;font-weight:800;line-height:18px;text-align:center}
+.nb.ok{right:auto;left:-6px;background:#2f7a3a}
+.map.w .pin .nb{display:none}
+.ps .vu0{position:absolute;top:6px;left:6px;background:#d3202a;color:#fff;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;line-height:1.4}
+.ps .pub{font-size:13px;font-weight:700;color:var(--acc)}
+.stbtn{display:block;margin:0 auto 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0 4px}
+.tile{background:var(--field);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:26px;line-height:1.15;font-weight:800}
+.tile span{font-size:14px;color:var(--mute);line-height:1.3;display:block}
+.sem{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin:18px 0 2px;font-size:16px}
+.jr{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.jr .j{color:var(--mute);font-size:14px}.jr .n{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.jr .n.at{font-weight:400;color:var(--mute);font-size:14px}
+.jr .bar{grid-column:2/-1;height:8px}.jr .bar i{display:block;height:8px;min-width:2px;background:var(--acc);border-radius:0 4px 4px 0}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0}
+.ps .fb{min-height:40px;font-size:14px;padding:0 8px;width:100%}
+#fiche{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.fi{background:var(--pan);border-radius:20px;padding:18px;width:100%;max-width:440px;margin:auto;max-height:calc(100dvh - 32px);overflow:auto}
+.fi .e{font-size:56px;line-height:1;text-align:center}.fi h2{text-align:center;font-size:28px;margin:6px 0 10px}
+.fi dl{margin:0;display:grid;gap:9px}.fi dl div{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px}.fi dt{font-weight:800;color:var(--leaf);grid-column:2}.fi dd{margin:0;grid-column:2;line-height:1.35}.fi .i{grid-row:1/3;font-size:22px;line-height:1.3}
+.fi .sv{background:var(--field);border-radius:12px;padding:11px 13px;margin:13px 0}.fi .sv b{display:block}
+.fi .hi{font-size:18px;line-height:1.45;padding:16px;text-align:center}.fi .hi span{font-size:38px;line-height:1.2;display:block}.fi .hi b{font-size:21px;margin-bottom:6px}
+.fi details{margin:0 0 13px}.fi summary{cursor:pointer;gap:6px;font-weight:700;color:var(--leaf);min-height:44px;display:flex;align-items:center;justify-content:center}.fi summary::after{content:" ▾"}.fi details[open] summary::after{content:" ▴"}
+.fi .lk{width:100%;justify-content:center;min-height:48px;text-align:center;color:light-dark(#fff,#121a14)}.fi button{width:100%;margin-top:8px}
+.inst{background:var(--pan);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;margin:14px auto 0;max-width:520px;text-align:center}.inst p{margin:0 0 9px;line-height:1.4}.inst p:last-child{margin:0}.inst b{display:block;font-size:17px}.inst button{margin:0 3px}
+.cinfo{flex:1 0 100%;margin:2px 0 0;text-align:center;color:var(--mute)}
+.card{background:var(--pan);border-radius:16px;padding:16px;margin-top:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 150px}
+.row>button{flex:0 0 auto}
+.lk{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--leaf);color:#fff;font-weight:600;text-decoration:none;font-size:15px}
+.hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:70px;margin-top:8px}
+.hrs i{display:block;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px}
+.hl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px;color:var(--mute)}
+.hl span:last-child{text-align:right}
+.ps{list-style:none;padding:0;margin:0}
+.ps li{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px}
+.ps .h{font-weight:800;font-size:20px;line-height:1.1}
+.ps .h small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.ps .a{font-weight:800;font-size:18px;color:var(--leaf)}
+.ps .d{color:var(--ink)}
+.ps video,.ps img{grid-column:1/-1;width:100%;max-height:360px;border-radius:10px;background:#000;margin-top:6px}
+.ps .x{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.ps .x button{min-height:36px;font-size:14px}
+.ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+@media(min-width:720px){.ps{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
+.ps .th{position:relative;padding:0;min-height:0;width:100%;margin-top:auto;border-radius:10px;overflow:hidden;background:#000;display:block;line-height:0}
+.ps .th video,.ps .th img{object-fit:cover;margin:0;border-radius:0;pointer-events:none}
+.ps li:has(.th){cursor:pointer}
+#bigm{position:absolute;z-index:2;left:16px;right:16px;top:calc(50% - 24px);text-align:center;color:#fff;font-weight:600;font-size:18px;pointer-events:none;text-shadow:0 1px 4px #000}
+.ps .th i{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:99px;background:rgba(0,0,0,.6);border:2px solid #fff}
+.ps .th i:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-38%,-50%);border-left:15px solid #fff;border-block:9px solid transparent}
+.ps .th:hover i{background:var(--acc)}
+.ps li{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.ps li.empty{grid-column:1/-1;border:0;padding:4px 0}
+.ps .d{font-size:14px;line-height:1.35}
+.ps video,.ps img{aspect-ratio:16/9;object-fit:contain;margin-top:auto}
+.ps .bigb{min-height:40px;font-size:14px;padding:0 6px;background:var(--leaf);color:light-dark(#fff,#121a14);width:100%;margin-top:2px}
+#big{position:fixed;inset:0;z-index:999;background:#000;overflow:hidden}
+#big video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+@media(orientation:portrait){#big.rot video{inset:auto;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+#big .bb{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:8px}
+#big .bb button{background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.5)}
+@media(orientation:landscape){#bigrot{display:none}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{min-height:36px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--acc);color:#fff}
+#st{color:var(--mute);font-size:14px;margin:6px 0 0}
+.empty{color:var(--mute)}
+</style>
+<div class="band">
+  <div class="head"><svg width="72" height="72" viewBox="0 0 200 200" role="img" aria-label="Logo Mirador" style="flex:none"><defs><linearGradient id="lgSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb13b"/><stop offset=".55" stop-color="#f0602b"/><stop offset="1" stop-color="#8e2a5c"/></linearGradient><clipPath id="lgClip"><circle cx="100" cy="100" r="92"/></clipPath></defs><circle cx="100" cy="100" r="96" fill="#1d1a22"/><circle cx="100" cy="100" r="92" fill="url(#lgSun)"/><g clip-path="url(#lgClip)"><circle cx="100" cy="104" r="34" fill="#ffe08a" opacity=".85"/><path d="M0 150 L18 120 L26 135 L40 105 L55 140 L70 118 L80 150 L120 150 L132 116 L145 140 L160 108 L176 136 L186 122 L200 150 V200 H0Z" fill="#2a1630" opacity=".55"/><path d="M0 168 L14 140 L24 158 L36 132 L50 166 H150 L164 134 L176 160 L188 140 L200 166 V200 H0Z" fill="#1d1a22"/><g fill="#1d1a22" stroke="#1d1a22" stroke-linecap="round"><path d="M60 58 L100 34 L140 58Z"/><rect x="70" y="56" width="60" height="38" rx="2"/><rect x="80" y="64" width="40" height="13" fill="#ffd36b" stroke="none"/><g stroke-width="6" fill="none"><path d="M76 94 L58 176"/><path d="M124 94 L142 176"/></g><g stroke-width="3.5" fill="none"><path d="M70 120 L130 150"/><path d="M130 120 L70 150"/><path d="M68 132 H132"/></g><rect x="56" y="166" width="88" height="34"/></g></g><circle cx="100" cy="100" r="92" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2"/></svg><h1>Mirador</h1></div>
+  <p class="sub">Mes caméras de chasse. Clique sur un spot pour voir qui est passé, et à quelle heure.</p>
+  <button type="button" class="stbtn" id="stbtn" aria-expanded="false" aria-controls="stats" hidden>Mes statistiques</button>
+  <div class="card" id="stats" hidden style="margin:0 0 14px"></div>
+  <div class="top">
+    <div><div class="map" id="map"></div><div class="mapbar" id="mapbar"></div></div>
+    <div class="cams" id="cams"></div>
+    <div class="inst" id="inst" hidden></div>
+  </div>
+  <div class="card">
+    <h2 id="pt">Passages</h2>
+    <button class="p" id="goadd" type="button" style="width:100%;margin:6px 0 8px;min-height:52px;font-size:17px">+ Ajouter un passage (vidéo ou photo)</button>
+    <div class="chips" id="chips"></div>
+    <div id="hrsw"></div>
+    <ul class="ps" id="ps"></ul>
+  </div>
+  <div class="card" id="addcard">
+    <h2>Ajouter un passage</h2>
+    <form id="pf">
+      <div class="row">
+        <label>Spot<select id="pc"></select></label>
+        <label>Date et heure<input type="datetime-local" id="pa"></label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label for="pn">Animal (touche un nom ou écris-le)<input id="pn" type="text" placeholder="ex. sanglier" autocomplete="off"></label>
+        <label>Vidéos ou photos (32 Mo max chacune, plusieurs possibles)<input type="file" id="pm" accept="video/*,image/*,.mp4,.mov,.m4v,.avi,.mts,.jpg,.jpeg,.png,.heic" multiple></label>
+      </div>
+      <div class="chips" id="achips">${''}</div>
+      <label style="margin-top:8px">Description<textarea id="pd" placeholder="ex. une laie et 4 marcassins, venant du bois"></textarea></label>
+      <label style="margin-top:8px">Lien vers la vidéo complète, si elle est trop lourde (Google Drive, iCloud…)<input type="url" id="pl" placeholder="https://…" autocomplete="off"></label>
+      <button class="p" id="pbtn" style="margin-top:10px;width:100%">Enregistrer le passage</button><button type="button" id="pcancel" hidden style="margin-top:6px;width:100%">Annuler la modification</button>
+      <p id="st"></p>
+    </form>
+    <datalist id="animals"><option>Sanglier</option><option>Chevreuil</option><option>Cerf</option><option>Renard</option><option>Blaireau</option><option>Lièvre</option><option>Fouine</option><option>Oiseau</option><option>Chat</option><option>Chien</option><option>Humain</option></datalist>
+  </div>
+  <div class="card" id="newcam">
+    <h2>Ajouter un spot</h2>
+    <form id="cf" class="row"><label>Nom<input id="cn" placeholder="ex. Spot 5" required></label><button class="p">Ajouter</button></form>
+  </div>
+</div>
+<div id="fiche" role="dialog" aria-modal="true" aria-labelledby="fih" hidden></div>
+<div id="big" role="dialog" aria-modal="true" aria-label="Vidéo en grand" hidden><video id="bigv" controls playsinline></video><div id="bigm" role="status"></div><div class="bb"><button type="button" id="bigrot">Tourner</button><button type="button" id="bigx">Fermer</button></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const fmtD=s=>{if(!s)return'';const[a,b,c]=s.slice(0,10).split('-').map(Number);return`${c} ${M[b-1]} ${a}`};
+const gps=s=>{const m=String(s||'').replace(/,(\d)/g,(x,d)=>x).match(/(-?\d+(?:[.]\d+)?)\s*[,; ]\s*(-?\d+(?:[.]\d+)?)/);if(!m)return null;const la=+m[1],lo=+m[2];return Math.abs(la)<=90&&Math.abs(lo)<=180?[la,lo]:null};
+let db=null,assets=null,cams=[],ps=[],sel=null,filt='',armed=null,canEdit=false,editing=null,mapImg=null,placing=null,mapSrc=null,zone=null,own=false,gpsM={};
+// Vidéos déjà regardées : gardé sur l'appareil de chacun.
+let vu={};try{vu=JSON.parse(localStorage.getItem('mirador-vu')||'{}')||{}}catch(e){vu={}}
+const markVu=id=>{if(!id)return;const q=ps.find(p=>p.id===id),k=q&&'spot:'+q.cam;if(vu[id]&&(!k||vu[k]))return;if(k&&!spotVu(q.cam))neuf[q.cam]=1;vu[id]=1;if(k)vu[k]=1;try{localStorage.setItem('mirador-vu',JSON.stringify(vu))}catch(e){}};
+// Une vidéo avec une date de sortie (pub) reste cachée aux amis jusque-là.
+const sortie=p=>!p.pub||!(Date.parse(p.pub)>Date.now());
+// Pour les amis : le panneau d'un spot arrive avec sa première vidéo sortie, son point sur la carte après une vidéo regardée, et il y reste.
+const neuf={},spotVu=c=>!!vu['spot:'+c]||ps.some(p=>p.cam===c&&vu[p.id]);
+const camsVis=()=>canEdit?cams:cams.filter(c=>ps.some(p=>p.cam===c.id));
+const camsCarte=()=>camsVis().filter(c=>c.pos&&(canEdit||spotVu(c.id)));
+const vids=(c,v)=>ps.filter(p=>p.cam===c&&sortie(p)&&!!vu[p.id]===v&&(p.files||[]).some(f=>String(f.type).startsWith('video'))).length,aVoir=c=>vids(c,false);
+const nv=c=>{const n=vids(c,true);return n?`<span class="nb ok" aria-label="${n} déjà regardée${n>1?'s':''}">${n}</span>`:''};
+const nb=c=>{const n=aVoir(c);return n?`<span class="nb" aria-label="${n} à regarder">${n}</span>`:''};
+// Statistiques, pour le propriétaire seul : un relevé du compteur de vues par jour, vers 18 h.
+let stats={},stOpen=false;
+const jourP=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'});
+const plus=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const lundi=s=>plus(s,-((new Date(s+'T12:00:00Z').getUTCDay()+6)%7));
+const jm=s=>{const[,b,c]=s.split('-').map(Number);return`${c} ${M[b-1]}`};
+const titre=L=>{const p=L[0],t=String(p.desc||'').replace(/^(De nuit|De jour|Avant le lever du jour)[,.]?\s*/,'').replace(/^-?\d+ °C[,.]?\s*/,'').replace(/\s*\(partie \d+\)\.?$/,'').replace(/ La date n'apparaît pas.*$/,'').replace(/\.$/,'');return p.animal+(t?' : '+t:'')+(L.length>1?` (${L.length} parties)`:'')};
+function drawStats(){
+  $('#stbtn').hidden=!own;$('#stats').hidden=!own||!stOpen;$('#stbtn').setAttribute('aria-expanded',stOpen);$('#stbtn').textContent=stOpen?'Fermer les statistiques':'Mes statistiques';
+  if(!own||!stOpen)return;
+  const D=Object.keys(stats).sort(),auj=jourP(Date.now()),G={};
+  ps.forEach(p=>{if(p.pub)(G[jourP(p.pub)]??=[]).push(p)});
+  Object.values(G).forEach(L=>L.sort((a,b)=>String(a.id).localeCompare(b.id,'fr',{numeric:true})));
+  const der=D[D.length-1],av=D[D.length-2],sorties=ps.filter(sortie),proch=Object.keys(G).filter(d=>Date.parse(G[d][0].pub)>Date.now()).sort()[0];
+  const V=d=>stats[d]!=null&&stats[plus(d,1)]!=null?Math.max(0,stats[plus(d,1)]-stats[d]):null;
+  const T=[];if(D.length)for(let d=D[0];d<=auj;d=plus(d,1))T.push(d);
+  const mx=Math.max(1,...T.map(d=>V(d)||0)),S={};T.reverse().forEach(d=>(S[lundi(d)]??=[]).push(d));
+  const pl=(n,m)=>`${n} ${m}${n>1?'s':''}`;
+  $('#stats').innerHTML=`<h2>Mes statistiques</h2><div class="tiles"><div class="tile"><b>${der?stats[der]:'–'}</b><span>vues en tout</span></div><div class="tile"><b>${av?Math.max(0,stats[der]-stats[av]):'–'}</b><span>vues depuis le relevé d'avant</span></div><div class="tile"><b>${sorties.length} / ${ps.length}</b><span>vidéos sorties</span></div><div class="tile"><b>${proch?esc(jm(proch)):'–'}</b><span>${proch?'prochaine : '+esc(titre(G[proch])):'aucune sortie prévue'}</span></div></div>`
+  +(T.length?Object.keys(S).map(w=>{const n=S[w].map(V).filter(x=>x!=null),t=n.reduce((a,b)=>a+b,0);return`<div class="sem"><span>Semaine du ${esc(jm(w))}</span><span>${n.length?pl(t,'vue'):''}</span></div>`+S[w].map(d=>{const v=V(d),L=G[d]&&Date.parse(G[d][0].pub)<=Date.now()?G[d]:null,lib=L?titre(L):d===D[0]?pl(ps.filter(p=>!p.pub).length,'vidéo')+' au départ':d===auj&&G[d]?'Sortie ce soir : '+titre(G[d]):'Pas de sortie';return`<div class="jr"><span class="j">${esc(jm(d))}</span><span>${esc(lib)}</span><span class="n${v==null?' at':''}">${v!=null?pl(v,'vue'):d>=der?'en cours':'pas relevé'}</span>${v?`<div class="bar"><i style="width:${v/mx*100}%"></i></div>`:''}</div>`}).join('')}).join(''):'')
+  +`<p class="note">Le compteur est relevé une fois par jour, vers 18 h. En face de chaque jour : les vues des 24 heures qui suivent la sortie, pour toute l'appli. Tes visites avec ton compte ne comptent pas.${der?' Dernier relevé : '+esc(jm(der)).replace(/\.$/,'')+'.':''} Toi seul vois ces chiffres.</p>`;
+}
+// Petites fiches pour les enfants, avec un lien vers Vikidia, l'encyclopédie des 8-13 ans.
+const FI={
+blaireau:{n:'Le blaireau',e:'🦡',u:'Blaireau',m:'Des vers de terre, des insectes, des fruits et des champignons.',h:'Dans un grand terrier sous la terre, souvent creusé dans une butte.',s:'La nuit. Le jour, il dort.',p:'De 1 à 5 petits, qui naissent au printemps.',v:'Son terrier peut descendre à plus de 3 mètres sous la terre !'},
+sanglier:{n:'Le sanglier',e:'🐗',u:'Sanglier',m:'Des glands, des racines, des champignons et des vers de terre.',h:'Dans la forêt, bien caché dans les fourrés.',s:'La nuit. Le jour, il dort.',p:'Le petit s\'appelle le marcassin, et la maman, la laie.',v:'Il court à plus de 50 km/h : bien plus vite que toi à vélo !'},
+chevreuil:{n:'Le chevreuil',e:'🦌',u:'Chevreuil',m:'Des feuilles, des bourgeons, des ronces et des glands.',h:'Dans la forêt, et parfois dans les champs.',s:'Surtout au lever du jour et à la tombée de la nuit.',p:'Le petit s\'appelle le faon. Souvent, il y en a deux.',v:'Le mâle perd ses bois tous les ans en automne, puis ils repoussent !'},
+renard:{n:'Le renard',e:'🦊',u:'Renard_roux',m:'Des souris, des lapins, des insectes et des fruits.',h:'Dans les bois et la campagne. Il s\'installe souvent dans un terrier de blaireau.',s:'Surtout la nuit.',p:'Les petits s\'appellent les renardeaux. Ils naissent les yeux fermés.',v:'Le renard sait nager !'},
+fouine:{n:'La fouine',e:'🐾',u:'Fouine',f:1,m:'Des petits animaux, des œufs, des mûres et des framboises.',h:'Dans un arbre creux, une grange ou même un grenier.',s:'La nuit.',p:'De 1 à 4 petits, qui naissent les yeux fermés.',v:'Elle a une tache blanche sur la gorge, comme un petit bavoir !'},
+ecureuil:{n:'L\'écureuil roux',e:'🐿️',u:'%C3%89cureuil_roux',m:'Des noisettes, des glands, des graines et des bourgeons.',h:'Dans les arbres.',s:'Le jour. La nuit, il dort.',p:'Deux ou trois petits. Ils naissent sans poils et les yeux fermés.',v:'Il cache ses provisions sous la terre ou dans un arbre !'}};
+// Une petite histoire différente pour chaque vidéo.
+const FT={"blaireau-terrier-3": ["👪", "Une grande famille", "Les blaireaux vivent en famille. Le groupe s'appelle un clan. Souvent, ils sont environ six dans le même terrier."], "blaireau-2-sortie-p1": ["👃", "Un super nez", "Le blaireau a un très bon nez. Il s'en sert pour trouver à manger et pour reconnaître sa famille."], "blaireau-2-sortie-p2": ["🚪", "Beaucoup de portes", "Un terrier a plusieurs entrées. Les plus grands peuvent en avoir une centaine !"], "blaireau-marque-p1": ["💨", "Il laisse son odeur", "Regarde bien : ce blaireau marque son territoire. Il laisse son odeur pour dire aux autres : « Ici, c'est chez moi ! »"], "blaireau-marque-p2": ["🏷️", "L'odeur de la famille", "Tous les blaireaux d'une même famille ont la même odeur. C'est un peu comme porter le même maillot d'équipe."], "blaireau-marque-p3": ["⚽", "Un grand jardin", "Le blaireau a son territoire. Il peut être grand comme une quarantaine de terrains de foot !"], "blaireau-maison-3": ["🪱", "Son plat préféré", "Il adore les vers de terre. Il peut en manger jusqu'à 200 en une seule nuit !"], "blaireau-feuilles": ["🍂", "Il fait son lit", "Regarde : il rapporte des feuilles pour dormir dessus. Il les tire en marchant à reculons, et il peut faire vingt voyages dans la nuit !"], "blaireaux-2-marche-p1": ["🐾", "Toujours le même chemin", "Les blaireaux passent souvent aux mêmes endroits. À force, ça fait de petits sentiers dans la forêt."], "blaireaux-2-marche-p2": ["📏", "Il est grand comment ?", "Son corps mesure de 60 à 80 centimètres. Il est bas sur pattes, mais costaud."], "blaireau-x2-p1": ["🤼", "Les petits jouent", "Les jeunes blaireaux adorent jouer. Ils font semblant de se bagarrer, de creuser et de faire leur lit, comme les grands."], "blaireau-x2-p2": ["🗣️", "Il a une voix", "Quand deux blaireaux se disputent, ils poussent de petits cris secs."], "blaireau-descente-1": ["🦶", "Il marche comme toi", "Le blaireau pose tout le dessous du pied par terre, comme toi, et comme l'ours !"], "blaireau-creuse": ["⛏️", "Un champion pour creuser", "Regarde-le creuser ! Ses pattes de devant sont très fortes. Il peut sortir de son terrier des pierres de 4 kilos."], "blaireau-t2-sorti": ["🎭", "Son masque", "Sa tête est blanche avec deux bandes noires qui passent sur les yeux. Avec ça, on le reconnaît tout de suite !"], "blaireau-grattage": ["🧼", "Il fait sa toilette", "Regarde, il se gratte ! Le blaireau prend soin de ses poils. Il se met même sur le dos pour se gratter le ventre."], "blaireau-t2-matin-p1": ["😴", "Bientôt au lit", "Le jour va se lever. C'est l'heure où le blaireau rentre dormir. Il ressortira la nuit prochaine."], "blaireau-t2-matin-p2": ["☀️", "Le lit au soleil", "En hiver, il lui arrive de sortir ses feuilles dehors, pour les faire sécher au soleil. Malin !"], "blaireau-t2-matin-p3": ["👂", "Le bout des oreilles", "Ses oreilles sont petites et rondes. Regarde bien : le bout est tout blanc !"], "blaireau-t2-matin-p4": ["🍽️", "Son repas", "Chaque jour, il lui faut environ 500 grammes de nourriture. C'est le poids d'un gros paquet de pâtes !"], "blaireau-marche": ["⚖️", "Combien il pèse ?", "Un blaireau adulte pèse de 7 à 17 kilos. C'est à peu près le poids d'un chien moyen."], "blaireau-t2-sort-16janv": ["❄️", "Et en hiver ?", "Quand il fait froid, il se repose longtemps dans son terrier. Mais il ne dort pas tout l'hiver : la preuve, le voilà !"], "blaireau-maison-1": ["💨", "À toute vitesse", "D'habitude, il marche ou il trottine. Mais s'il a peur, il peut courir à 25 ou 30 km/h !"], "blaireau-retour-terrier": ["🌀", "Un vrai labyrinthe", "Sous la terre, il y a plein de tunnels. Dans un terrier, on en a mesuré 310 mètres !"], "blaireau-descente-2": ["🖐️", "Cherche ses traces", "Il a cinq doigts à chaque patte, avec de grandes griffes noires. Si tu vas en forêt, cherche ses empreintes dans la boue !"], "blaireau-t2-nuit-p1": ["🚽", "Il est très propre", "Le blaireau ne fait pas ses besoins dans son lit. Il creuse de petits trous dehors : ce sont ses toilettes !"], "blaireau-t2-nuit-p2": ["🏢", "Une maison à étages", "Son terrier a plusieurs niveaux, comme un immeuble à l'envers. Il peut descendre à 5 mètres sous la terre."], "blaireau-t2-nuit-p3": ["🏊", "Il sait nager", "Certains blaireaux nagent très bien !"], "blaireau-t2-nuit-p4": ["🌍", "Où le trouver ?", "Le blaireau vit presque partout en France, sauf en Corse. Il aime les bois et les campagnes."], "blaireau-sorti": ["🕳️", "La porte d'entrée", "L'entrée de son terrier mesure de 20 à 30 centimètres. C'est la largeur d'une assiette !"], "blaireau-devant-terrier": ["👂", "De bonnes oreilles", "Il entend très bien. Au moindre bruit bizarre, il peut vite rentrer se cacher."], "blaireau-1": ["🦊", "Ses voisins", "Son terrier est si grand que d'autres animaux s'y installent, comme le renard ou le lapin !"], "blaireau-t-p1": ["🚚", "Quel travail !", "Pour faire un très grand terrier, les blaireaux peuvent sortir jusqu'à 40 tonnes de terre. C'est le poids d'un gros camion chargé !"], "blaireau-t-p2": ["🪪", "Sa carte d'identité", "Son nom savant est Meles meles. Il est de la même famille que la fouine."], "blaireau-t-p3": ["🍼", "Un tout petit bébé", "À la naissance, il pèse à peu près 100 grammes. C'est le poids d'une tablette de chocolat !"], "blaireau-t-p4": ["🥛", "Le lait de maman", "Les bébés boivent le lait de leur maman pendant environ trois mois."], "blaireau-monte-1": ["🌳", "Il grimpe !", "Le blaireau peut monter sur un tronc penché. Les petits le font pour jouer, et les grands pour chercher des limaces."], "blaireau-t2-15janv": ["👶", "Les bébés de février", "Les petits naissent souvent en février. Ils gardent les yeux fermés pendant cinq semaines."], "blaireau-maison-4": ["🍇", "Un gourmand", "Il mange de tout : des vers, des insectes, des limaces, mais aussi des fruits, du maïs et des champignons."], "blaireau-19janv-soir": ["🏰", "Une très vieille maison", "Un terrier peut servir pendant des centaines d'années. Les parents le laissent à leurs petits, et ainsi de suite."], "blaireau-terrier-1": ["🌱", "La première sortie", "Les petits restent bien au chaud sous la terre. Ils sortent pour la première fois vers l'âge de deux mois."], "blaireau-terrier-2": ["📖", "Comment on les appelle ?", "La maman s'appelle la blairelle, et le petit, le blaireautin. C'est joli, non ?"], "blaireau-monte-2": ["🍂", "Des réserves pour l'hiver", "En automne, il mange beaucoup et il devient tout rond. Cette graisse l'aide à passer l'hiver."], "blaireau-19janv-nuit": ["🛏️", "Sa chambre", "Dans son terrier, il y a de vraies petites chambres, d'environ un mètre de long, avec des feuilles et de la mousse."], "blaireau-maison-2": ["🌻", "Il aide la nature", "En creusant, il aère la terre. Et en mangeant des fruits, il transporte des graines qui feront de nouvelles plantes."], "blaireau-terrier-14janv": ["👀", "Il ne voit pas très bien", "Ses yeux ne sont pas très forts, mais ils marchent bien quand il fait sombre. Le reste, il le devine avec son nez et ses oreilles."], "blaireau-2": ["🔁", "Le grand ménage", "Il change souvent les feuilles de son lit. Ça évite les petites bêtes qui piquent !"], "sanglier-12-12": ["🛁", "Un bain de boue", "Le sanglier adore se rouler dans la boue. En séchant, elle enlève les tiques et les puces qui le gênent."], "sangliers-3": ["👪", "Toute une bande", "Les mamans et leurs petits vivent en groupe. Ça s'appelle une compagnie, et c'est la plus vieille femelle qui décide."], "sanglier-seul": ["🚶", "Tout seul", "Celui-ci est tout seul. Les grands mâles vivent souvent loin du groupe."], "chevreuil": ["🤍", "Une tache blanche", "Le chevreuil a une tache claire sur les fesses, qu'on appelle le miroir. En hiver, elle a la forme d'un cœur chez la femelle !"], "chevreuils-3": ["🐶", "Il aboie !", "Le chevreuil pousse un cri qui ressemble à l'aboiement d'un chien. En hiver, il vit souvent en petit groupe, comme ici."]};
+const theme=(k,id)=>{if(FT[id])return FT[id];const L=Object.keys(FT).filter(x=>x.startsWith(k));if(!L.length)return null;let n=0;for(const c of String(id))n=(n*31+c.charCodeAt(0))>>>0;return FT[L[n%L.length]]};
+const fkey=a=>{const s=String(a||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return Object.keys(FI).find(k=>s.startsWith(k))||null};
+let ficheDe=null;
+const ouvreFiche=(k,b)=>{const f=FI[k],il=f.f?'Elle':'Il',li=b.closest('li'),h=theme(k,li&&li.dataset.p);ficheDe=b;
+  const base=`<dl>${[['🍽️',il+' mange',f.m],['🏠',il+' habite',f.h],['🌙',il+' sort',f.s],['🍼','Ses petits',f.p]].map(x=>`<div><span class="i" aria-hidden="true">${x[0]}</span><dt>${x[1]}</dt><dd>${x[2]}</dd></div>`).join('')}</dl>`;
+  $('#fiche').innerHTML=`<div class="fi"><div class="e" aria-hidden="true">${f.e}</div><h2 id="fih">${f.n}</h2>${h?`<div class="sv hi"><span aria-hidden="true">${h[0]}</span><b>${h[1]}</b>${h[2]}</div><details><summary>Qui est ${f.n.charAt(0).toLowerCase()+f.n.slice(1)} ?</summary>${base}</details>`:`${base}<div class="sv"><b>Le savais-tu ?</b>${f.v}</div>`}<a class="lk" href="https://fr.vikidia.org/wiki/${f.u}" target="_blank" rel="noopener">Voir des photos et en savoir plus</a><button type="button" data-ff>Fermer</button></div>`;
+  $('#fiche').hidden=false;document.documentElement.style.overflow='hidden';$('#fiche [data-ff]').focus({preventScroll:true})};
+const fermeFiche=()=>{if($('#fiche').hidden)return;$('#fiche').hidden=true;document.documentElement.style.overflow='';if(ficheDe&&ficheDe.isConnected)ficheDe.focus({preventScroll:true});ficheDe=null};
+const triCams=(a,b)=>/^Spot/.test(b.name)-/^Spot/.test(a.name)||String(a.name).localeCompare(b.name,'fr',{numeric:true});
+const ZN=['Gauche','Milieu','Droite'];
+const stopEdit=()=>{editing=null;$('#pf').reset();$('#pbtn').textContent='Enregistrer le passage';$('#pcancel').hidden=true;$('#addcard h2').textContent='Ajouter un passage';[...$('#achips').children].forEach(x=>x.setAttribute('aria-pressed','false'))};
+const camName=id=>(cams.find(c=>c.id===id)||{}).name||'Spot';
+// Clic sur un spot : la carte s'agrandit sur sa partie, puis on descend à ses vidéos.
+// Gauche et milieu sont mis de côté tant qu'aucun spot n'y est placé (visibles pendant « Placer »).
+const z0=()=>placing?0:Math.min(2,...camsCarte().map(c=>Math.floor(c.pos.x/33.3334))),solo=()=>{const s=!!mapImg&&z0()===2;if(s)zone=2;return s};
+const goSpot=(id,down)=>{sel=id;filt='';armed=null;const c=cams.find(x=>x.id===id);if(mapImg)zone=c&&c.pos?Math.min(2,Math.floor(c.pos.x/33.3334)):null;render();if(down)$('#pt').scrollIntoView({behavior:'smooth',block:'start'})};
+function drawMap(){
+  const el=$('#map');
+  if(mapImg){const so=solo();el.classList.add('has');el.classList.toggle('solo',so);el.classList.toggle('placing',!!placing);el.classList.toggle('z',zone!==null);el.classList.toggle('w',zone===null);el.innerHTML=`<div class="in"${zone===null?(z0()?' style="width:150%;margin-left:-50%"':''):` style="margin-left:${-100*zone}%"`}><img src="${esc(mapSrc||'/_blob/'+mapImg)}" alt="Carte vue du ciel">`+camsCarte().map(c=>`<button type="button" class="pin${c.id===sel?' on':''}${neuf[c.id]?' neuf':''}"${zone===null?' tabindex="-1"':''} data-c="${esc(c.id)}" style="left:${+c.pos.x}%;top:${+c.pos.y}%" title="${esc(c.name)} : ${ps.filter(q=>q.cam===c.id).length} passage(s)" aria-label="${esc(c.name)}">${esc(String(c.name).replace(/^(Caméra|Point|Spot)\s*/i,''))}${nb(c.id)}</button>`).join('')+(zone===null?ZN.map((n,i)=>i<z0()?'':`<button type="button" class="zn" data-z="${i}" style="left:${i*33.3333}%" aria-label="Agrandir la partie ${n.toLowerCase()} de la carte"><span>${n}</span></button>`).join(''):'')+'</div>'+(zone===null||so?'':'<button type="button" class="back" data-z="all">← Retour</button>');return}
+  el.classList.remove('has','placing','z','w');
+  const pts=cams.map(c=>({c,g:gps(c.gps)})).filter(x=>x.g);
+  if(!pts.length){el.innerHTML='<div class="none">Mets ta carte vue du ciel avec le bouton en dessous.</div>';return}
+  const W=400,H=300,la=pts.map(p=>p.g[0]),lo=pts.map(p=>p.g[1]);
+  let a0=Math.min(...la),a1=Math.max(...la),o0=Math.min(...lo),o1=Math.max(...lo);
+  const k=Math.cos(((a0+a1)/2)*Math.PI/180);let sy=a1-a0,sx=(o1-o0)*k;const s=Math.max(sy,sx,0.002)*1.5;
+  const ca=(a0+a1)/2,co=(o0+o1)/2,sc=Math.min(W,H)/s;
+  const X=g=>W/2+(g[1]-co)*k*sc,Y=g=>H/2-(g[0]-ca)*sc;
+  const mpx=sc/111320,bar=[10,25,50,100,250,500,1000,2500,5000].find(m=>m*mpx>50)||5000;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Position des caméras">
+  <g stroke="var(--line)" stroke-width="1">${[1,2,3].map(i=>`<line x1="${i*W/4}" y1="0" x2="${i*W/4}" y2="${H}"/><line x1="0" y1="${i*H/4}" x2="${W}" y2="${i*H/4}"/>`).join('')}</g>
+  ${pts.map(p=>{const x=X(p.g),y=Y(p.g),on=p.c.id===sel,n=ps.filter(q=>q.cam===p.c.id).length;return`<g data-c="${esc(p.c.id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${on?16:12}" fill="${on?'#c4621b':'var(--leaf)'}" stroke="var(--pan)" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${n}</text><text x="${x}" y="${y-22}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${esc(p.c.name)}</text></g>`}).join('')}
+  <g transform="translate(16,${H-18})"><line x1="0" y1="0" x2="${bar*mpx}" y2="0" stroke="var(--ink)" stroke-width="3"/><text x="0" y="-6" font-size="12" fill="var(--ink)">${bar>=1000?bar/1000+' km':bar+' m'}</text></g>
+  <text x="${W-16}" y="22" text-anchor="end" font-size="13" font-weight="800" fill="var(--ink)">N ↑</text></svg>`;
+}
+function drawBar(){const c=cams.find(x=>x.id===sel);const nav=!mapImg||solo()?'':zone===null?(placing?'':'<span class="empty">Touche une partie de la carte pour l\'agrandir.</span>'):`${ZN.map((n,i)=>i<z0()?'':`<button type="button" data-z="${i}" aria-pressed="${i===zone}">${n}</button>`).join('')}`;$('#mapbar').innerHTML=nav+(!canEdit?(mapImg&&camsVis().some(c=>c.pos&&!spotVu(c.id))?'<span class="empty">Regarde les vidéos : les spots apparaissent sur la carte au fur et à mesure !</span>':''):placing?`<b style="color:var(--acc)">${zone===null?`Touche d'abord la partie de la carte où se trouve ${esc(camName(placing))}`:`Touche l'endroit exact de ${esc(camName(placing))}`}</b><button type="button" data-m="cancel">Annuler</button>`:`<label class="up">${mapImg?'Changer la carte':'Mettre ma carte vue du ciel'}<input type="file" id="mapf" accept="image/*"></label>${mapImg&&c?`<button type="button" data-m="place">Placer ${esc(c.name)} sur la carte</button>`:''}`)}
+function render(){
+  cams.forEach(c=>{c.gps=own?gpsM[c.id]||'':''});
+  {const V=camsVis();if(V.length&&!V.some(c=>c.id===sel))sel=V[0].id}
+  drawMap();drawBar();drawStats();
+  $('#cams').innerHTML=cams.length?camsVis().map(c=>{const m=/^(\S{1,5}) (\d{1,2})$/.exec(c.name||'');return`<button class="cam${m?' n':''}" data-c="${esc(c.id)}" aria-pressed="${c.id===sel}">${m?`<span>${esc(m[1])}</span> <b>${m[2]}</b>`:`<span>${esc(c.name).replace(/-/g,'\u2011')}</span>`}${nv(c.id)}${nb(c.id)}</button>`}).join('')+(()=>{const L=ps.filter(p=>p.cam===sel).sort((a,b)=>a.at<b.at?1:-1),k=L[0];return`<p class="cinfo">${esc(camName(sel))} : ${L.length} passage${L.length>1?'s':''}${aVoir(sel)?` · ${aVoir(sel)} à regarder`:''}${k?` · dernier : ${esc(k.animal)}${k.at?', '+esc(fmtD(k.at)):''}`:''}</p>`})():'<p class="empty">Chargement…</p>';
+  const c=cams.find(x=>x.id===sel);
+  let L=ps.filter(p=>!sel||p.cam===sel);
+  const an=[...new Set(L.map(p=>p.animal))].sort();
+  if(filt&&!an.includes(filt))filt='';
+  $('#pt').textContent=c?`Passages devant ${c.name}`:'Passages';
+  $('#chips').innerHTML=an.length>1?[`<button data-f="" aria-pressed="${!filt}">Tous</button>`,...an.map(a=>`<button data-f="${esc(a)}" aria-pressed="${a===filt}">${esc(a)} (${L.filter(p=>p.animal===a).length})</button>`)].join(''):'';
+  if(filt)L=L.filter(p=>p.animal===filt);
+  L.sort((a,b)=>!a.at?(b.at?1:0):!b.at?-1:b.at.localeCompare(a.at)||String(b.id).localeCompare(a.id,'fr',{numeric:true}));
+  const H=Array(24).fill(0);L.forEach(p=>{if(p.at)H[+p.at.slice(11,13)]++});const mx=Math.max(1,...H);
+  $('#hrsw').innerHTML=L.some(p=>p.at)?`<p style="margin:4px 0 0;font-weight:600">À quelle heure ça passe</p><div class="hrs" aria-label="Passages par heure">${H.map((n,h)=>`<i style="height:${n/mx*100}%" title="${h} h : ${n}"></i>`).join('')}</div><div class="hl"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span></div>`:'';
+  $('#ps').innerHTML=L.length?L.map(p=>`<li data-p="${esc(p.id)}"><div class="h">${p.at?esc(p.at.slice(11,16).replace(':',' h '))+`<small>${esc(fmtD(p.at))}</small>`:(canEdit?'<small style="color:var(--acc);font-weight:700">Date à compléter</small>':'<small>Date inconnue</small>')}</div><div><div class="a">${esc(p.animal||'Animal à compléter')}</div>${p.desc?`<div class="d">${esc(p.desc)}</div>`:''}${sortie(p)?'':`<div class="pub">Sort le ${new Date(p.pub).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</div>`}</div>${(Array.isArray(p.files)?p.files:p.media?[{id:p.media,type:p.mtype}]:[]).map((m,j)=>String(m.type).startsWith('video')?`<button type="button" class="th" data-big="${esc((m.src?[m.src]:[...(j?[]:['media/'+p.id+'.mp4']),'/_blob/'+m.id+(p.s?'#t='+(+p.s):'')]).join('|'))}" aria-label="Voir la vidéo en grand : ${esc(p.animal)} ${esc(fmtD(p.at))}">${j?`<video muted preload="metadata" playsinline tabindex="-1" src="${esc(m.src||'/_blob/'+m.id)}#t=2"></video>`:`<img alt="" loading="lazy" data-v="${esc(m.src||'/_blob/'+m.id)}" src="thumbs/${esc(p.id)}.jpg">`}<i></i>${vu[p.id]||j?'':'<span class="vu0">À voir</span>'}</button>`:`<img alt="${esc(p.animal)}" src="${esc(m.src||'/_blob/'+m.id)}">`).join('')}${fkey(p.animal)?`<button type="button" class="fb" data-fiche="${fkey(p.animal)}" aria-label="Fiche : ${esc(FI[fkey(p.animal)].n)}">${FI[fkey(p.animal)].e} Sa fiche</button>`:''}${/^https:\/\//.test(p.link||'')?`<div class="x"><a class="lk" href="${esc(p.link)}" target="_blank" rel="noopener">Voir la vidéo complète</a></div>`:''}${canEdit?`<div class="x"><button data-a="edit">Modifier</button><button data-a="del">${armed===p.id?'Sûr ? Supprimer':'Supprimer'}</button></div>`:''}</li>`).join(''):'<li class="empty" style="display:block">'+(canEdit?'Aucun passage noté pour l\'instant.':'Pas encore de vidéo ici. Reviens bientôt !')+'</li>';
+  $('#pc').innerHTML=cams.map(x=>`<option value="${esc(x.id)}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+  $('#addcard').hidden=$('#newcam').hidden=$('#goadd').hidden=!canEdit;
+}
+document.addEventListener('click',e=>{
+  const zb=e.target.closest('[data-z]');if(zb){zone=zb.dataset.z==='all'?null:+zb.dataset.z;drawMap();drawBar();return}
+  if(placing&&e.target.closest('#map')){const r=($('#map .in')||$('#map')).getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*1000)/10,y=Math.round((e.clientY-r.top)/r.height*1000)/10,id=placing;placing=null;db.doc('cams/'+id).update({pos:{x,y}}).catch(()=>{});render();return}
+  const mm=e.target.closest('[data-m]');if(mm){placing=mm.dataset.m==='place'?sel:null;render();return}
+  const fb=e.target.closest('[data-fiche]');if(fb){ouvreFiche(fb.dataset.fiche,fb);return}
+  if(e.target.id==='fiche'||e.target.closest('[data-ff]')){fermeFiche();return}
+  if(e.target.closest('#stbtn')){stOpen=!stOpen;drawStats();return}
+  if(e.target.closest('#pcancel')){stopEdit();return}
+  const ed=e.target.closest('[data-a=edit]');if(ed){const p=ps.find(x=>x.id===ed.closest('li').dataset.p);if(!p)return;editing=p.id;$('#pc').value=p.cam;$('#pa').value=p.at||'';$('#pn').value=p.animal||'';$('#pd').value=p.desc||'';$('#pl').value=p.link||'';$('#pm').value='';$('#pbtn').textContent='Enregistrer les modifications';$('#pcancel').hidden=false;$('#addcard h2').textContent='Modifier le passage';$('#addcard').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(e.target.closest('#goadd')){stopEdit();if(sel)$('#pc').value=sel;$('#addcard').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#pa').focus(),400);return}
+  const c=e.target.closest('[data-c]');if(c){goSpot(c.dataset.c,!canEdit||c.classList.contains('pin'));return}
+  const f=e.target.closest('[data-f]');if(f){filt=f.dataset.f;render();return}
+  const d=e.target.closest('[data-a=del]');if(d){const id=d.closest('li').dataset.p;if(armed!==id){armed=id;render();return}armed=null;db.doc('passages/'+id).delete().catch(()=>{})}});
+document.addEventListener('change',async e=>{if(e.target.id!=='mapf')return;const f=e.target.files[0];if(!f)return;if(!assets){$('#mapbar').textContent="L'envoi d'images n'est pas disponible ici.";return}$('#mapbar').textContent='Envoi de la carte…';try{const a=await assets.upload(f);await db.doc('settings/map').set({img:a.id})}catch(err){$('#mapbar').textContent=(err&&err.message)||'Carte pas enregistrée, réessaie.'}});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='gf'){e.preventDefault();const v=$('#gv').value.trim();if(v&&!gps(v)){$('#gv').setCustomValidity('Format : 43.8063, -0.0022');$('#gv').reportValidity();$('#gv').setCustomValidity('');return}db.doc('gps/'+sel).set({v}).catch(()=>{$('#gv').value='';$('#gv').placeholder='Pas enregistré, réessaie'})}
+  if(e.target.id==='cf'){e.preventDefault();const n=$('#cn').value.trim();if(!n)return;const r=await db.collection('cams').add({name:n});sel=r.id;$('#cn').value=''}
+  if(e.target.id==='pf'){e.preventDefault();const st=$('#st'),F=[...$('#pm').files],lk=$('#pl').value.trim();
+    const rec={cam:$('#pc').value,at:$('#pa').value,animal:$('#pn').value.trim(),desc:$('#pd').value.trim(),files:[]};if(lk){if(!/^https:\/\//.test(lk)){st.textContent='Le lien doit commencer par https://';return}rec.link=lk}
+    if(!rec.cam)return;if(!rec.at&&!rec.animal&&!F.length&&!lk&&!rec.desc){st.textContent='Remplis au moins une case.';return}
+    try{if(F.length&&!assets)throw{message:"L'envoi de fichiers n'est pas disponible ici."};const big=F.find(f=>f.size>32*1048576);if(big)throw{message:`« ${big.name} » est trop lourd (32 Mo maximum par fichier). Coupe-le en morceaux, ou mets un lien vers la vidéo complète.`};for(let i=0;i<F.length;i++){st.textContent=`Envoi du fichier ${i+1} sur ${F.length}…`;const a=await assets.upload(F[i]);rec.files.push({id:a.id,type:a.contentType||F[i].type})}
+      if(editing){const old=ps.find(x=>x.id===editing)||{};const prev=Array.isArray(old.files)?old.files:old.media?[{id:old.media,type:old.mtype}]:[];rec.files=prev.concat(rec.files);if(!lk)rec.link='';await db.doc('passages/'+editing).update(rec);sel=rec.cam;stopEdit();st.textContent='Modifications enregistrées.'}else{await db.collection('passages').add(rec);sel=rec.cam;stopEdit();st.textContent='Passage enregistré. Tu pourras le compléter plus tard avec « Modifier ».'}render()}
+    catch(err){st.textContent=(err&&err.message)||"Pas enregistré, réessaie."}}});
+// Vidéo en grand : remplit la page partout, et passe en vrai plein écran quand le téléphone l'autorise.
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+const big=$('#big'),bigv=$('#bigv');
+let bigFrom=null;
+// Essaie chaque adresse de la vidéo ; si rien ne part, la télécharge en entier avant de la lire.
+let bigN=0,bigT=0,bigU=null;
+const bigMsg=t=>{$('#bigm').textContent=t};
+const playBig=()=>Promise.resolve(bigv.play()).catch(e=>{if(e&&e.name==='NotAllowedError')bigMsg('Touche le bouton lecture pour démarrer')});
+const tryBig=(L,i,n)=>{
+  if(n!==bigN)return;clearTimeout(bigT);bigMsg('Chargement de la vidéo…');
+  if(i<L.length){
+    bigv.onerror=()=>tryBig(L,i+1,n);
+    bigT=setTimeout(()=>{if(bigv.readyState<2)tryBig(L,i+1,n)},6000);
+    bigv.src=L[i];playBig();return}
+  bigv.onerror=null;
+  fetch(L[L.length-1]).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(n!==bigN)return;
+    bigU=URL.createObjectURL(b);bigv.onerror=()=>bigMsg('Ce téléphone n\'arrive pas à lire la vidéo.');bigv.src=bigU;playBig()
+  }).catch(()=>{if(n===bigN)bigMsg('La vidéo ne se charge pas. Vérifie ta connexion, puis réessaie.')})};
+bigv.addEventListener('playing',()=>{bigMsg('');const li=bigFrom&&bigFrom.closest('li');if(li)markVu(li.dataset.p)});
+const openBig=b=>{
+  bigFrom=b;big.classList.remove('rot');
+  big.hidden=false;document.documentElement.style.overflow='hidden';$('#bigx').focus();
+  {const L=b.dataset.big.split('|');tryBig(L,IOS?L.length:0,++bigN)}
+  if(big.requestFullscreen)try{Promise.resolve(big.requestFullscreen()).catch(()=>{})}catch(err){}
+};
+const closeBig=()=>{
+  if(big.hidden)return;
+  bigN++;clearTimeout(bigT);bigv.onerror=null;bigMsg('');if(bigU){URL.revokeObjectURL(bigU);bigU=null}
+  bigv.pause();big.hidden=true;document.documentElement.style.overflow='';
+  bigv.removeAttribute('src');bigv.load();bigFrom=null;render();
+  if(document.fullscreenElement)Promise.resolve(document.exitFullscreen()).catch(()=>{});
+};
+document.addEventListener('click',e=>{let b=e.target.closest('[data-big]');if(!b&&!e.target.closest('button,a')){const li=e.target.closest('.ps li');b=li&&li.querySelector('[data-big]')}if(b)openBig(b)});
+// Pas d'image de miniature pour cette vidéo : on montre la vidéo elle-même.
+document.addEventListener('error',e=>{const i=e.target;if(!i.matches||!i.matches('.th img[data-v]'))return;const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.tabIndex=-1;v.src=i.dataset.v+'#t=2';i.replaceWith(v)},true);
+$('#bigx').addEventListener('click',closeBig);
+$('#bigrot').addEventListener('click',()=>big.classList.toggle('rot'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeBig();fermeFiche()}});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)closeBig()});
+$('#achips').innerHTML=[...document.querySelectorAll('#animals option')].map(o=>`<button type="button" data-an="${esc(o.textContent)}">${esc(o.textContent)}</button>`).join('');
+$('#achips').addEventListener('click',e=>{const b=e.target.closest('[data-an]');if(!b)return;$('#pn').value=b.dataset.an;[...$('#achips').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#pn').addEventListener('input',()=>[...$('#achips').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.an===$('#pn').value)));
+render();
+const t=setTimeout(()=>{if(!cams.length)$('#cams').innerHTML='<p class="empty">Les caméras mettent du temps à arriver. Vérifie ta connexion.</p>'},10000);
+(async()=>{
+  db=await claude.use('db');
+  if(!db){try{const r=await fetch('data.json',{cache:'no-store'}),d=await r.json();cams=(d.cams||[]).sort(triCams);ps=(d.passages||[]).filter(p=>typeof p.at==='string'&&sortie(p));mapImg=d.map||null;mapSrc=d.mapSrc||null;canEdit=false;sel=(cams.find(c=>ps.some(p=>p.cam===c.id))||cams[0]||{}).id||null}catch(err){$('#cams').innerHTML='<p class="empty">Impossible de charger les caméras pour l\'instant.</p>'}clearTimeout(t);render();return}
+  const u=await claude.use('user');canEdit=true;if(u){const o=await u.isOwner(),ed=await u.canEdit(),w=await u.can('data.write');canEdit=!!(o||ed||w!==false);own=!!o}render();
+  if(own)db.collection('stats').onSnapshot(s=>{stats={};s.docs.forEach(x=>{const v=(x.data()||{}).views;if(/^\d{4}-\d\d-\d\d$/.test(x.id)&&typeof v==='number')stats[x.id]=v});drawStats()},()=>{});
+  if(own)db.collection('gps').onSnapshot(s=>{gpsM={};s.docs.forEach(x=>{gpsM[x.id]=(x.data()||{}).v||''});render()},()=>{});
+  assets=await claude.use('assets');
+  db.collection('cams').onSnapshot(s=>{clearTimeout(t);cams=s.docs.map(x=>Object.assign({id:x.id},x.data())).sort(triCams);render()},()=>{});
+  db.doc('settings/map').onSnapshot(s=>{mapImg=s.exists?((s.data()||{}).img||null):null;render()},()=>{});
+  db.collection('passages').onSnapshot(s=>{ps=s.docs.map(x=>Object.assign({id:x.id},x.data())).filter(p=>typeof p.at==='string'&&(canEdit||sortie(p)));render()},()=>{});
+})();
+}
+
+// Installation sur l'écran d'accueil et notifications.
+(()=>{
+  const el=document.getElementById('inst'),ID=window.MIRADOR_NOTIF,ua=navigator.userAgent;
+  const ios=/iP(hone|ad|od)/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),mob=ios||/Android/.test(ua);
+  const app=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+  let inv=null,OS=null,non=false;try{non=localStorage.getItem('mirador-inst')==='non'}catch(e){}
+  const msg=t=>{el.innerHTML='<p>'+t+'</p>';el.hidden=false};
+  const dessine=()=>{
+    if(app||!mob){
+      if(!ID||!OS||non||OS.User.PushSubscription.optedIn||!OS.Notifications.isPushSupported()){el.hidden=true;return}
+      el.innerHTML='<p><b>🔔 Être prévenu des nouvelles vidéos ?</b>Un petit message à 18 h, quand un animal arrive.</p><button type="button" class="p" data-i="oui">Oui, préviens-moi</button><button type="button" data-i="non">Non merci</button>';el.hidden=false;return}
+    if(non){el.hidden=true;return}
+    el.innerHTML='<p><b>📲 Mets Mirador sur ton téléphone</b>'+(inv?'Il s\'ouvrira comme une vraie appli.':ios?'Ouvre cette page dans Safari, touche le bouton Partager (le carré avec une flèche), puis « Sur l\'écran d\'accueil ».':'Touche les trois petits points en haut, puis « Ajouter à l\'écran d\'accueil ».')+'</p>'+(inv?'<button type="button" class="p" data-i="inst">Installer</button>':'')+'<button type="button" data-i="non">Plus tard</button>';el.hidden=false};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();inv=e;dessine()});
+  addEventListener('appinstalled',()=>msg('C\'est installé ! Ouvre Mirador depuis ton écran d\'accueil.'));
+  el.addEventListener('click',async e=>{const b=e.target.closest('[data-i]');if(!b)return;
+    if(b.dataset.i==='non'){non=true;try{localStorage.setItem('mirador-inst','non')}catch(x){}el.hidden=true}
+    if(b.dataset.i==='inst'&&inv){const v=inv;inv=null;v.prompt();await v.userChoice.catch(()=>{});dessine()}
+    if(b.dataset.i==='oui'&&OS){try{await OS.User.PushSubscription.optIn()}catch(x){}msg(OS.Notifications.permission?'C\'est bon, tu seras prévenu ! 🦡':'Les notifications sont bloquées. Tu peux les autoriser dans les réglages du téléphone.')}});
+  dessine();
+  if(ID){window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async o=>{try{await o.init({appId:ID});OS=o;dessine()}catch(x){}})}
+})();
+</script>
+
+</body></html>
