@@ -634,7 +634,7 @@ const texteAccueil=L=>{const J=d=>new Date(d).toLocaleDateString('sv-SE',{timeZo
   try{sessionStorage.setItem('mirador-acc','1')}catch(e){}document.documentElement.style.overflow='hidden';a.addEventListener('click',f);document.addEventListener('keydown',e=>{if(e.key==='Escape')f()});setTimeout(f,6000)})();
 
 // Prend toujours la dernière version de l'appli.
-const VERSION='1798242920';
+const VERSION='1798242992';
 const aJour=async()=>{if(document.visibilityState!=='visible'||!big.hidden||!$('#com').hidden||!$('#fiche').hidden)return;try{const t=(await(await fetch('/version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\d{10,}$/.test(t)||+t<=+VERSION||sessionStorage.getItem('mirador-maj')===t)return;sessionStorage.setItem('mirador-maj',t);if($('#acc'))sessionStorage.removeItem('mirador-acc');location.replace('/?'+(MOI()?'moi=1&':'')+'v='+t)}catch(e){}};
 document.addEventListener('visibilitychange',aJour);aJour();
 
