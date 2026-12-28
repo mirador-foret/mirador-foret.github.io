@@ -525,8 +525,8 @@ const lanceRebours=L=>{const D=L.map(p=>Date.parse(p.pub)).filter(d=>d>Date.now(
 const chargeComs=async()=>{try{coms=lis(await fbq(':runQuery',requete(true)));if(big.hidden||!bigFrom)render()}catch(e){}};
 const nomVideo=id=>{const p=ps.find(x=>x.id===id);return p?[p.animal,(cams.find(c=>c.id===p.cam)||{}).name,p.at?fmtD(p.at):''].filter(Boolean).join(', '):id};
 const comHtml=c=>`<div class="cm"><b>${esc(c.prenom)}</b>${esc(c.texte)}</div>`;
-const ouvreCom=(id,b)=>{comDe=b;comPour=id;const L=coSous(id);let pr='';try{pr=localStorage.getItem('mirador-prenom')||''}catch(e){}
-  $('#com').innerHTML=`<div class="fi"><h2 id="coh">💬 Petits mots</h2><p class="cv">${esc(nomVideo(id))}</p>${L.length?L.map(comHtml).join(''):'<p class="cv">Pas encore de petit mot. Écris le premier !</p>'}<form id="cof"><label>Ton prénom<input id="cop" maxlength="20" autocomplete="off" required value="${esc(pr)}"></label><label>Ton petit mot<textarea id="cot" maxlength="300" required></textarea></label><p class="cn">Juste ton prénom : pas de nom de famille, d'adresse ni de téléphone.</p><button class="p" id="coe">Envoyer</button><p class="cn" id="com-msg" role="status"></p></form><button type="button" data-fc>Fermer</button></div>`;
+const ouvreCom=(id,b)=>{comDe=b;comPour=id;const L=coSous(id),q=ps.find(x=>x.id===id),su=!!q&&!connu(q);let pr='';try{pr=localStorage.getItem('mirador-prenom')||''}catch(e){}
+  $('#com').innerHTML=`<div class="fi"><h2 id="coh">💬 Petits mots</h2><p class="cv">${su?`Qui est passé ? ${esc(camName(q.cam))}`:esc(nomVideo(id))}</p>${su&&L.length?'<p class="cv">Devine d\'abord l\'animal pour lire les petits mots.</p>':L.length?L.map(comHtml).join(''):'<p class="cv">Pas encore de petit mot. Écris le premier !</p>'}<form id="cof"><label>Ton prénom<input id="cop" maxlength="20" autocomplete="off" required value="${esc(pr)}"></label><label>Ton petit mot<textarea id="cot" maxlength="300" required></textarea></label><p class="cn">Juste ton prénom : pas de nom de famille, d'adresse ni de téléphone.</p><button class="p" id="coe">Envoyer</button><p class="cn" id="com-msg" role="status"></p></form><button type="button" data-fc>Fermer</button></div>`;
   $('#com').hidden=false;document.documentElement.style.overflow='hidden';$('#com [data-fc]').focus({preventScroll:true})};
 const fermeCom=()=>{if($('#com').hidden)return;$('#com').hidden=true;document.documentElement.style.overflow='';if(comDe&&comDe.isConnected)comDe.focus({preventScroll:true});comDe=null};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-com]');if(b){ouvreCom(b.dataset.com,b);return}if(e.target.id==='com'||e.target.closest('[data-fc]'))fermeCom()});
@@ -636,7 +636,7 @@ const carte=p=>{const m=(p.files||[])[0];if(!m||!String(m.type).startsWith('vide
   let x=D.replace(/^(De nuit|De jour|Avant le lever du jour)[,.]?\s*/,'').replace(/^-?\d+ °C[,.]?\s*/,'').replace(/Date et heure lues.*$/,'').replace(/ ?La date n'apparaît pas.*$/,'').replace(/\s*\(partie \d+\)/,'').replace(/\.\s*$/,'').trim();x=x?x[0].toUpperCase()+x.slice(1):'';
   const T=[];if(p.at)T.push(['🕗','Heure',p.at.slice(11,16).replace(':',' h ')]);if(te)T.push(['🌡️','Température',te[1].replace('-','−')+' °C']);if(mo)T.push([mo[0],'Moment',mo[1]]);if(LUNE[p.lune]&&(!mo||mo[1]!=='De jour')){const l=lune(p);T.push([l[0],'Lune',l[1]])}
   const k=fkey(p.animal),sc=scene(p),j=p.at?new Date(p.at+':00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'';
-  if(!connu(p))return partie(p)>1?'<!---->':devine(p,j);
+  if(!connu(p))return partie(p)>1?'<!---->':devine(p,j).replace(/<\/li>$/,`<div class="duo">${jaime(p.id)}${coBtn2(p.id)}</div></li>`);
   const bv=dernier===sc&&jeu[sc]<2&&partie(p)<2?`<div class="bravo${jeu[sc]?'':' non'}" role="status"><b>${jeu[sc]?'Bravo, c\'est':'Presque ! C\'était'} ${FI[k].f?'une':'un'} ${court(k).toLowerCase()} !${jeu[sc]?' 🎉':''}</b>${score()}</div>`:'';
   return`<li data-p="${esc(p.id)}" class="ct">${bv}<div class="a">${k?FI[k].e+' ':''}${esc(p.animal)}</div><div class="lieu">${esc(camName(p.cam))}${j?', '+j:''}</div>${x||pa?`<div class="d">${esc(x)}${pa?`${x?', p':'P'}artie ${pa[1]}`:''}</div>`:''}<button type="button" class="th" data-big="${esc(m.src)}" aria-label="Voir la vidéo en grand : ${esc(p.animal)} ${esc(j)}"><img alt="" loading="lazy" src="thumbs/${esc(p.id)}.jpg"><i></i>${vu[p.id]?'':'<span class="vu0">À voir</span>'}</button>${T.length?`<div class="mt${T.length===1?' un':''}">${T.map(t=>`<div><small><span aria-hidden="true">${t[0]}</span> ${t[1]}</small><b>${t[2]}</b></div>`).join('')}</div>`:''}${k?`<button type="button" class="fb" data-fiche="${k}" aria-label="Fiche : ${esc(FI[k].n)}">${FI[k].e} Sa fiche</button>`:''}<div class="duo">${jaime(p.id)}${coBtn2(p.id)}</div></li>`};
 // Écran d'accueil, une fois par visite.
@@ -647,7 +647,7 @@ const texteAccueil=L=>{const J=d=>new Date(d).toLocaleDateString('sv-SE',{timeZo
   try{sessionStorage.setItem('mirador-acc','1')}catch(e){}document.documentElement.style.overflow='hidden';a.addEventListener('click',f);document.addEventListener('keydown',e=>{if(e.key==='Escape')f()});setTimeout(f,6000)})();
 
 // Prend toujours la dernière version de l'appli.
-const VERSION='1798379355';
+const VERSION='1798491126';
 const aJour=async()=>{if(document.visibilityState!=='visible'||!big.hidden||!$('#com').hidden||!$('#fiche').hidden)return;try{const t=(await(await fetch('/version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\d{10,}$/.test(t)||+t<=+VERSION||sessionStorage.getItem('mirador-maj')===t)return;sessionStorage.setItem('mirador-maj',t);if($('#acc'))sessionStorage.removeItem('mirador-acc');location.replace('/?'+(MOI()?'moi=1&':'')+'v='+t)}catch(e){}};
 document.addEventListener('visibilitychange',aJour);aJour();
 
