@@ -606,7 +606,7 @@ const texteAccueil=L=>{const J=d=>new Date(d).toLocaleDateString('sv-SE',{timeZo
   if(MOI()||document.documentElement.classList.contains('dedans')){a.remove();return}
   try{sessionStorage.setItem('mirador-acc','1')}catch(e){}document.documentElement.style.overflow='hidden';a.addEventListener('click',f);document.addEventListener('keydown',e=>{if(e.key==='Escape')f()});setTimeout(f,6000)})();
 
-const VERSION='1798491126';
+const VERSION='1798491402';
 const aJour=async()=>{if(document.visibilityState!=='visible'||!big.hidden||!$('#com').hidden||!$('#fiche').hidden)return;try{const t=(await(await fetch('/version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(!/^\d{10,}$/.test(t)||+t<=+VERSION||sessionStorage.getItem('mirador-maj')===t)return;sessionStorage.setItem('mirador-maj',t);if($('#acc'))sessionStorage.removeItem('mirador-acc');location.replace('/en/?'+(MOI()?'moi=1&':'')+'v='+t)}catch(e){}};
 document.addEventListener('visibilitychange',aJour);aJour();
 
